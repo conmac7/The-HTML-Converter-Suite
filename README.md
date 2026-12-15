@@ -13,7 +13,7 @@ The demo is served through GitHub Pages. It will be available once GitHub Pages 
 ## Features
 
 - **Temperature:** Celsius (°C) ↔ Fahrenheit (°F)
-- **Area:** square feet (sq ft) ↔ square metres (m²)
+- **Area:** square feet (sq ft) ↔ square metres (m²), Acres ↔ Stremmata
 - **Length:** miles ↔ kilometres (km)
 - **Mass:** grams (g) ↔ ounces (oz, avoirdupois)
 - **Currency:** US dollars (USD) ↔ euros (EUR)
