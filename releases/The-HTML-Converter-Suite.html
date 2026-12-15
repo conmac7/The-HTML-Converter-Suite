@@ -340,7 +340,12 @@
 <main id="app" data-app="temperature" data-direction="forward">
   <header class="head">
     <h1 id="app-title">Temperature converter</h1>
-    <button type="button" class="theme" id="theme">Dark theme</button>
+    <select type="button" class="theme" id="theme" aria-label="Select theme">
+      <option value="green-neon">Green Neon Terminal</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+      <option value="system">System</option>
+    </select>
   </header>
 
   <div class="area-pair-field" id="area-pair-field">
@@ -788,37 +793,22 @@
     }
   }
 
-  // Cycle through Green Neon Terminal, Light, Dark and System themes.
-  // The original "theme" localStorage key is retained for existing user preferences.
+  // Apply the selected theme directly; retain the existing "theme" localStorage key.
   const root = document.documentElement;
-  const themeButton = document.getElementById("theme");
-  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+  const themeSelect = document.getElementById("theme");
   const themeOrder = ["green-neon", "light", "dark", "system"];
-  const nextThemeLabels = {
-    "green-neon": "Light theme",
-    light: "Dark theme",
-    dark: "System theme",
-    system: "Green Neon Terminal"
-  };
   const currentTheme = () => themeOrder.includes(root.dataset.theme) ? root.dataset.theme : "green-neon";
-  const syncThemeButton = () => {
-    const nextLabel = nextThemeLabels[currentTheme()];
-    themeButton.textContent = nextLabel;
-    themeButton.setAttribute("aria-label", `Switch to ${nextLabel}`);
-    themeButton.title = `Switch to ${nextLabel}`;
+  const syncThemeSelect = () => {
+    themeSelect.value = currentTheme();
   };
 
-  themeButton.addEventListener("click", () => {
-    const currentIndex = themeOrder.indexOf(currentTheme());
-    const next = themeOrder[(currentIndex + 1) % themeOrder.length];
+  themeSelect.addEventListener("change", () => {
+    const next = themeOrder.includes(themeSelect.value) ? themeSelect.value : "green-neon";
     root.dataset.theme = next;
     try { localStorage.setItem("theme", next); } catch (error) { /* Ignore unavailable storage. */ }
-    syncThemeButton();
+    syncThemeSelect();
   });
-  systemDark.addEventListener("change", () => {
-    if (currentTheme() === "system") syncThemeButton();
-  });
-  syncThemeButton();
+  syncThemeSelect();
 
   input.addEventListener("input", () => {
     appStates[activeAppId].input = input.value;
