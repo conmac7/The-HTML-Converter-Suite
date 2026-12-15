@@ -100,18 +100,20 @@
   .menu-bar {
     position: fixed;
     z-index: 30;
-    top: 0;
-    right: 0;
-    left: 0;
+    top: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(23.45rem, calc(100vw - 1rem));
     display: flex;
     align-items: center;
     min-height: 2.55rem;
     padding: 0 0.55rem;
-    background: color-mix(in srgb, var(--card) 84%, transparent);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 1px 6px rgb(0 0 0 / 8%);
-    backdrop-filter: blur(18px) saturate(1.35);
-    -webkit-backdrop-filter: blur(18px) saturate(1.35);
+    background: color-mix(in srgb, var(--card) 76%, transparent);
+    border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
+    border-radius: 1.25rem;
+    box-shadow: 0 12px 35px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 13%);
+    backdrop-filter: blur(20px) saturate(1.45);
+    -webkit-backdrop-filter: blur(20px) saturate(1.45);
   }
   .menu-group {
     position: relative;
@@ -350,9 +352,9 @@
     box-shadow: 0 12px 35px rgb(0 0 0 / 48%), 0 0 18px rgb(57 255 20 / 5%), inset 0 1px 0 rgb(57 255 20 / 9%);
   }
   :root[data-theme="green-neon"] .menu-bar {
-    border-bottom-color: #24451e;
+    border-color: #24451e;
     background: rgb(5 9 5 / 88%);
-    box-shadow: 0 1px 12px rgb(0 0 0 / 35%), 0 0 14px rgb(57 255 20 / 4%);
+    box-shadow: 0 12px 35px rgb(0 0 0 / 48%), 0 0 18px rgb(57 255 20 / 5%), inset 0 1px 0 rgb(57 255 20 / 9%);
   }
   :root[data-theme="green-neon"] .theme-option[aria-checked="true"] {
     color: #39ff14;
