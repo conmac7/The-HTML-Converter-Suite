@@ -2,7 +2,7 @@
 
 ![The HTML Converter Suite](converter-suite-app-icon.png)
 
-A lightweight, responsive, self-hosted collection of everyday converters built with plain HTML, CSS, and JavaScript. The suite brings five conversion tools together in one interface with a macOS-inspired application Dock.
+A lightweight, responsive, self-hosted collection of everyday converters built with plain HTML, CSS, and JavaScript. The suite brings five conversion tools together in one interface, with a compact, macOS-inspired floating Menu Bar for theme selection and an application Dock for switching between converters.
 
 ## Demo
 
@@ -13,13 +13,15 @@ The demo is served through GitHub Pages. It will be available once GitHub Pages 
 ## Features
 
 - **Temperature:** Celsius (°C) ↔ Fahrenheit (°F)
-- **Area:** square feet (sq ft) ↔ square metres (m²), Acres ↔ Stremmata
+- **Area:** square feet (sq ft) ↔ square metres (m²), and acres ↔ Greek stremmata
 - **Length:** miles ↔ kilometres (km)
 - **Mass:** grams (g) ↔ ounces (oz, avoirdupois)
 - **Currency:** US dollars (USD) ↔ euros (EUR)
-- macOS-inspired Dock for switching between converters.
+- **macOS-inspired floating Menu Bar** with a dedicated Theme dropdown.
+- **Three selectable themes:** Green Neon Terminal, Dark, and Light.
+- Theme preferences are saved in the browser using `localStorage`.
+- **macOS-inspired application Dock** for switching between the five converters.
 - Responsive layout for desktop, tablet, and mobile screens.
-- Light and dark themes, including system-theme detection and saved theme preference.
 - Input validation and automatic conversion as you type.
 - Standalone application: no JavaScript framework, package installation, or build step required.
 
@@ -51,16 +53,24 @@ The application is a static HTML file and can be served by any static web server
 
 ```text
 .
+├── README.md
 ├── converter-suite-app-icon.png
-├── current-app-GUI.jpg
-├── new-concept-app-gui.jpg
-└── releases/
-    ├── The-HTML-Converter-Suite.html
-    ├── converter-suite-v2.html
-    └── temperature-converter.ver.1.0.html
+├── current-app-GUI.jpg                 # Earlier interface screenshot
+├── new-concept-app-gui.jpg             # Initial Dock concept
+├── new-concept-app-gui1.jpg            # Menu Bar concept
+├── osx-concept-bar.jpg                 # macOS Menu Bar reference
+├── releases/
+│   ├── The-HTML-Converter-Suite.html   # Current application
+│   ├── converter-suite-v2.html
+│   └── temperature-converter.ver.1.0.html
+└── vivaldi-theme-green-neon-terminal/
+    ├── Screenshot 2026-12-15 125922.png
+    └── Screenshot 2026-12-15 125933.png
 ```
 
 The recommended current application file is [`releases/The-HTML-Converter-Suite.html`](releases/The-HTML-Converter-Suite.html). Previous release files are retained in the `releases/` directory.
+
+The `current-app-GUI.jpg` image is an earlier interface screenshot and does not show the current Menu Bar design.
 
 ## Version history
 
