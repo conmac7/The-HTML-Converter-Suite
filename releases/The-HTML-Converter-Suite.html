@@ -48,17 +48,6 @@
     --warm: #f0955a;
     --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
-  :root[data-theme="system"] {
-    color-scheme: light dark;
-    --bg: light-dark(#eef2f6, #0f1820);
-    --card: light-dark(#ffffff, #16222c);
-    --ink: light-dark(#14212b, #e8eef3);
-    --muted: light-dark(#5a6b7a, #94a5b3);
-    --line: light-dark(#cfd9e2, #2a3b49);
-    --cold: light-dark(#1b6a8a, #5cc0e6);
-    --warm: light-dark(#b8470f, #f0955a);
-    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  }
 
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -409,7 +398,7 @@
 <script>
   try {
     const savedTheme = localStorage.getItem("theme");
-    const supportedThemes = ["green-neon", "light", "dark", "system"];
+    const supportedThemes = ["green-neon", "dark", "light"];
     document.documentElement.dataset.theme = supportedThemes.includes(savedTheme)
       ? savedTheme
       : "green-neon";
@@ -434,14 +423,11 @@
       <button type="button" class="theme-option" role="menuitemradio" data-theme-option="green-neon" aria-checked="true">
         <span>Green Neon Terminal</span><span class="theme-check" aria-hidden="true">✓</span>
       </button>
-      <button type="button" class="theme-option" role="menuitemradio" data-theme-option="light" aria-checked="false">
-        <span>Light</span><span class="theme-check" aria-hidden="true"></span>
-      </button>
       <button type="button" class="theme-option" role="menuitemradio" data-theme-option="dark" aria-checked="false">
         <span>Dark</span><span class="theme-check" aria-hidden="true"></span>
       </button>
-      <button type="button" class="theme-option" role="menuitemradio" data-theme-option="system" aria-checked="false">
-        <span>System</span><span class="theme-check" aria-hidden="true"></span>
+      <button type="button" class="theme-option" role="menuitemradio" data-theme-option="light" aria-checked="false">
+        <span>Light</span><span class="theme-check" aria-hidden="true"></span>
       </button>
     </div>
   </div>
@@ -901,7 +887,7 @@
   const themeMenuTrigger = document.getElementById("theme-menu-trigger");
   const themeMenu = document.getElementById("theme-menu");
   const themeOptions = [...themeMenu.querySelectorAll("[data-theme-option]")];
-  const themeOrder = ["green-neon", "light", "dark", "system"];
+  const themeOrder = ["green-neon", "dark", "light"];
   const currentTheme = () => themeOrder.includes(root.dataset.theme) ? root.dataset.theme : "green-neon";
   const selectedThemeIndex = () => Math.max(0, themeOptions.findIndex(option => option.dataset.themeOption === currentTheme()));
 
