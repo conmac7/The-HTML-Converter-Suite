@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temperature converter</title>
+<style>
+  /* Follows the system theme until the button is used; then data-theme decides */
+  :root { color-scheme: light dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  :root {
+    --bg: light-dark(#eef2f6, #0f1820);
+    --card: light-dark(#ffffff, #16222c);
+    --ink: light-dark(#14212b, #e8eef3);
+    --muted: light-dark(#5a6b7a, #94a5b3);
+    --line: light-dark(#cfd9e2, #2a3b49);
+    --cold: light-dark(#1b6a8a, #5cc0e6);
+    --warm: light-dark(#b8470f, #f0955a);
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.4;
+  }
+
+  main {
+    width: 100%;
+    max-width: 26rem;
+    padding: 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  /* Colour follows the unit being shown: blue for °C, orange for °F */
+  main[data-mode="c2f"] { --in: var(--cold); --out: var(--warm); }
+  main[data-mode="f2c"] { --in: var(--warm); --out: var(--cold); }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0 0 1.25rem;
+  }
+  h1 { margin: 0; font-size: 1.15rem; font-weight: 650; }
+
+  .theme {
+    padding: 0.4rem 0.75rem;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .theme:hover { border-color: var(--muted); }
+  .theme:focus-visible { outline: 3px solid var(--in); outline-offset: 2px; }
+
+  .modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    margin: 0 0 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .modes legend { position: absolute; left: -9999px; }
+  .modes input { position: absolute; opacity: 0; pointer-events: none; }
+  .modes label {
+    padding: 0.55rem 0.5rem;
+    text-align: center;
+    font-weight: 600;
+    border-radius: 7px;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .modes input:checked + label { background: var(--ink); color: var(--card); }
+  .modes input:focus-visible + label { outline: 3px solid var(--in); outline-offset: 2px; }
+
+  .field label { display: block; margin-bottom: 0.4rem; color: var(--muted); font-size: 0.9rem; }
+  .field input {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    font: inherit;
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .field input:focus-visible { outline: 3px solid var(--in); outline-offset: 1px; border-color: var(--in); }
+
+  .result { margin-top: 1.5rem; min-height: 6.5rem; }
+  .value {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--out);
+    overflow-wrap: anywhere;
+  }
+  .value.idle { color: var(--muted); font-weight: 500; }
+  .note { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .note.error { color: var(--warm); }
+</style>
+<script>
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) {}
+</script>
+</head>
+<body>
+<main id="app" data-mode="c2f">
+  <header class="head">
+    <h1>Temperature converter</h1>
+    <button type="button" class="theme" id="theme"></button>
+  </header>
+
+  <fieldset class="modes" style="border:1px solid var(--line)">
+    <legend>Conversion</legend>
+    <input type="radio" name="mode" id="m-c2f" value="c2f" checked>
+    <label for="m-c2f">°C to °F</label>
+    <input type="radio" name="mode" id="m-f2c" value="f2c">
+    <label for="m-f2c">°F to °C</label>
+  </fieldset>
+
+  <div class="field">
+    <label for="input" id="input-label">Temperature in °C</label>
+    <input id="input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 21.5" autofocus>
+  </div>
+
+  <div class="result" aria-live="polite">
+    <div class="value idle" id="value">–</div>
+    <p class="note" id="note">Enter a temperature to convert it.</p>
+  </div>
+</main>
+
+<script>
+  const modes = {
+    c2f: { from: "°C", to: "°F", convert: v => v * 9 / 5 + 32, formula: "°F = °C × 9/5 + 32", floor: -273.15 },
+    f2c: { from: "°F", to: "°C", convert: v => (v - 32) * 5 / 9, formula: "°C = (°F − 32) × 5/9", floor: -459.67 }
+  };
+
+  const app = document.getElementById("app");
+  const input = document.getElementById("input");
+  const label = document.getElementById("input-label");
+  const value = document.getElementById("value");
+  const note = document.getElementById("note");
+  const nf = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+
+  function show(text, message, { idle = false, error = false } = {}) {
+    value.textContent = text;
+    value.classList.toggle("idle", idle);
+    note.textContent = message;
+    note.classList.toggle("error", error);
+  }
+
+  function update() {
+    const mode = modes[document.querySelector('input[name="mode"]:checked').value];
+    app.dataset.mode = document.querySelector('input[name="mode"]:checked').value;
+    label.textContent = "Temperature in " + mode.from;
+
+    // Accept both "21.5" and "21,5", and a typographic minus sign
+    const raw = input.value.trim().replace(",", ".").replace("\u2212", "-");
+
+    if (raw === "") {
+      show("–", "Enter a temperature to convert it.", { idle: true });
+      return;
+    }
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(raw)) {
+      show("–", "Enter a number, like 21.5 or -4.", { idle: true, error: true });
+      return;
+    }
+
+    const n = parseFloat(raw);
+    if (n < mode.floor) {
+      show("–", "That is below absolute zero (" + nf.format(mode.floor) + " " + mode.from + ").", { idle: true, error: true });
+      return;
+    }
+
+    const rounded = Math.round(mode.convert(n) * 100) / 100 || 0; // avoids "-0"
+    show(nf.format(rounded) + " " + mode.to, mode.formula);
+  }
+
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("theme");
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches;
+  const syncThemeButton = () => { themeBtn.textContent = isDark() ? "Light theme" : "Dark theme"; };
+
+  themeBtn.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    syncThemeButton();
+  });
+  systemDark.addEventListener("change", syncThemeButton);
+  syncThemeButton();
+
+  input.addEventListener("input", update);
+  document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", update));
+  update();
+</script>
+</body>
+</html>

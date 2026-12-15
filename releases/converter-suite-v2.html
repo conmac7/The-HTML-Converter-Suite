@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Converter Suite</title>
+<style>
+  /* The original card keeps its system theme until the theme button is used. */
+  :root { color-scheme: light dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  :root {
+    --bg: light-dark(#eef2f6, #0f1820);
+    --card: light-dark(#ffffff, #16222c);
+    --ink: light-dark(#14212b, #e8eef3);
+    --muted: light-dark(#5a6b7a, #94a5b3);
+    --line: light-dark(#cfd9e2, #2a3b49);
+    --cold: light-dark(#1b6a8a, #5cc0e6);
+    --warm: light-dark(#b8470f, #f0955a);
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.4;
+  }
+
+  /* Main converter: dimensions and layout follow the original application. */
+  main {
+    width: 100%;
+    max-width: 26rem;
+    padding: 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  main[data-direction="forward"] { --in: var(--cold); --out: var(--warm); }
+  main[data-direction="reverse"] { --in: var(--warm); --out: var(--cold); }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0 0 1.25rem;
+  }
+  h1 { margin: 0; font-size: 1.15rem; font-weight: 650; }
+
+  .theme {
+    padding: 0.4rem 0.75rem;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .theme:hover { border-color: var(--muted); }
+  .theme:focus-visible { outline: 3px solid var(--in); outline-offset: 2px; }
+
+  .modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    margin: 0 0 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .modes legend { position: absolute; left: -9999px; }
+  .modes input { position: absolute; opacity: 0; pointer-events: none; }
+  .modes label {
+    padding: 0.55rem 0.5rem;
+    text-align: center;
+    font-weight: 600;
+    border-radius: 7px;
+    cursor: pointer;
+    color: var(--muted);
+    user-select: none;
+  }
+  .modes input:checked + label { background: var(--ink); color: var(--card); }
+  .modes input:focus-visible + label { outline: 3px solid var(--in); outline-offset: 2px; }
+
+  .field label { display: block; margin-bottom: 0.4rem; color: var(--muted); font-size: 0.9rem; }
+  .field input {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    font: inherit;
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .field input:focus-visible { outline: 3px solid var(--in); outline-offset: 1px; border-color: var(--in); }
+
+  .result { margin-top: 1.5rem; min-height: 6.5rem; }
+  .value {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--out);
+    overflow-wrap: anywhere;
+  }
+  .value.idle { color: var(--muted); font-weight: 500; }
+  .note { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .note.error { color: var(--warm); }
+
+  /* The Dock is separate from the card and does not change its layout. */
+  .dock {
+    position: fixed;
+    z-index: 20;
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: end;
+    gap: 0.35rem;
+    padding: 0.55rem 0.65rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
+    border-radius: 1.25rem;
+    background: color-mix(in srgb, var(--card) 76%, transparent);
+    box-shadow: 0 12px 35px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 13%);
+    backdrop-filter: blur(20px) saturate(1.45);
+    -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  }
+  .dock-item {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.35rem;
+    width: 4.15rem;
+    min-width: 4.15rem;
+    min-height: 4.55rem;
+    padding: 0.28rem 0.2rem 0.4rem;
+    border: 1px solid transparent;
+    border-radius: 0.9rem;
+    color: var(--muted);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+  }
+  .dock-item:hover {
+    z-index: 1;
+    transform: translateY(-0.35rem) scale(1.06);
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .dock-item:focus-visible {
+    outline: 3px solid var(--cold);
+    outline-offset: 2px;
+  }
+  .dock-item[aria-current="page"] {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    border-color: color-mix(in srgb, var(--line) 75%, transparent);
+  }
+  .dock-item[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    bottom: 0.12rem;
+    left: 50%;
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: 50%;
+    background: var(--cold);
+    transform: translateX(-50%);
+  }
+  .dock-glyph {
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border: 1px solid rgb(255 255 255 / 23%);
+    border-radius: 0.82rem;
+    color: white;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 23%), inset 0 1px 0 rgb(255 255 255 / 30%);
+  }
+  .dock-glyph svg { width: 1.8rem; height: 1.8rem; display: block; }
+  .dock-item[data-app="temperature"] .dock-glyph { background: linear-gradient(145deg, #ffbd65, #e34f4d); }
+  .dock-item[data-app="area"] .dock-glyph { background: linear-gradient(145deg, #55c5a5, #168a78); }
+  .dock-item[data-app="length"] .dock-glyph { background: linear-gradient(145deg, #78b9ff, #3e65d8); }
+  .dock-item[data-app="mass"] .dock-glyph { background: linear-gradient(145deg, #bd9bfa, #7953c8); }
+  .dock-item[data-app="currency"] .dock-glyph { background: linear-gradient(145deg, #f4cd63, #d68a27); }
+  .dock-label { font-size: 0.62rem; line-height: 1; white-space: nowrap; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 440px) {
+    .dock {
+      width: calc(100vw - 1rem);
+      justify-content: space-between;
+      gap: 0.1rem;
+      padding-inline: 0.35rem;
+    }
+    .dock-item { width: auto; min-width: 0; flex: 1; }
+    .dock-label { font-size: 0.56rem; }
+    .dock-glyph { width: 2.55rem; height: 2.55rem; }
+  }
+  @media (max-height: 650px) {
+    .dock { bottom: 0.45rem; padding-block: 0.35rem; }
+    .dock-item { min-height: 3.9rem; gap: 0.2rem; }
+    .dock-glyph { width: 2.4rem; height: 2.4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+<script>
+  try {
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      document.documentElement.dataset.theme = savedTheme;
+    }
+  } catch (error) {
+    // Storage can be unavailable in private or restricted browsing contexts.
+  }
+</script>
+</head>
+<body>
+<main id="app" data-app="temperature" data-direction="forward">
+  <header class="head">
+    <h1 id="app-title">Temperature converter</h1>
+    <button type="button" class="theme" id="theme">Dark theme</button>
+  </header>
+
+  <fieldset class="modes">
+    <legend>Conversion direction</legend>
+    <input type="radio" name="mode" id="mode-forward" value="forward" checked>
+    <label for="mode-forward" id="mode-forward-label">°C to °F</label>
+    <input type="radio" name="mode" id="mode-reverse" value="reverse">
+    <label for="mode-reverse" id="mode-reverse-label">°F to °C</label>
+  </fieldset>
+
+  <div class="field">
+    <label for="input" id="input-label">Temperature in °C</label>
+    <input id="input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 21.5" autofocus>
+  </div>
+
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="value idle" id="value">–</div>
+    <p class="note" id="note">Enter a temperature to convert it.</p>
+  </div>
+</main>
+
+<nav class="dock" aria-label="Converter applications">
+  <button type="button" class="dock-item" data-app="temperature" aria-label="Temperature converter" aria-current="page" title="Temperature converter">
+    <span class="dock-glyph" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 27.5V11a6 6 0 0 1 12 0v16.5a11 11 0 1 1-12 0Z"/>
+        <path d="M25 17v17"/><circle cx="25" cy="36" r="4.2" fill="currentColor" stroke="none"/>
+        <path d="M31 16h4M31 22h3"/>
+      </svg>
+    </span>
+    <span class="dock-label">Temperature</span>
+  </button>
+
+  <button type="button" class="dock-item" data-app="area" aria-label="Area converter" title="Area converter">
+    <span class="dock-glyph" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="30" height="30" rx="4"/>
+        <path d="M18 9v8h-9M30 9v5h-5M9 27h7v12M39 22h-8v8h8M23 39v-7h7" opacity=".9"/>
+      </svg>
+    </span>
+    <span class="dock-label">Area</span>
+  </button>
+
+  <button type="button" class="dock-item" data-app="length" aria-label="Length converter" title="Length converter">
+    <span class="dock-glyph" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 16h31l-6-6M40 32H9l6 6"/>
+        <path d="M16 16v5M23 16v3M30 16v5M16 32v-5M23 32v-3M30 32v-5"/>
+      </svg>
+    </span>
+    <span class="dock-label">Length</span>
+  </button>
+
+  <button type="button" class="dock-item" data-app="mass" aria-label="Mass converter" title="Mass converter">
+    <span class="dock-glyph" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 13a6 6 0 0 1 12 0v4h5a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V21a4 4 0 0 1 4-4h5v-4Z"/>
+        <path d="M18 25h12M24 25l4 5"/>
+        <circle cx="24" cy="25" r="2" fill="currentColor" stroke="none"/>
+      </svg>
+    </span>
+    <span class="dock-label">Mass</span>
+  </button>
+
+  <button type="button" class="dock-item" data-app="currency" aria-label="Currency converter" title="Currency converter">
+    <span class="dock-glyph" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="17" cy="25" r="11"/>
+        <circle cx="31" cy="20" r="10" opacity=".9"/>
+        <path d="M14 21h7M17.5 17v16M15 29h5M27 16h8M31 13v14M28 24h7"/>
+      </svg>
+    </span>
+    <span class="dock-label">Currency</span>
+  </button>
+</nav>
+
+<script>
+  "use strict";
+
+  const apps = {
+    temperature: {
+      title: "Temperature converter",
+      inputName: "Temperature",
+      placeholder: "e.g. 21.5",
+      precision: 2,
+      allowNegative: true,
+      modes: [
+        { label: "°C to °F", from: "°C", to: "°F", formula: "°F = °C × 9/5 + 32", convert: n => n * 9 / 5 + 32 },
+        { label: "°F to °C", from: "°F", to: "°C", formula: "°C = (°F − 32) × 5/9", convert: n => (n - 32) * 5 / 9 }
+      ],
+      minimums: [-273.15, -459.67]
+    },
+    area: {
+      title: "Area converter",
+      inputName: "Area",
+      placeholder: "e.g. 1200",
+      precision: 4,
+      allowNegative: false,
+      modes: [
+        { label: "sq ft to m²", from: "sq ft", to: "m²", formula: "m² = sq ft × 0.09290304", convert: n => n * 0.09290304 },
+        { label: "m² to sq ft", from: "m²", to: "sq ft", formula: "sq ft = m² × 10.7639104167", convert: n => n / 0.09290304 }
+      ]
+    },
+    length: {
+      title: "Length converter",
+      inputName: "Length",
+      placeholder: "e.g. 10",
+      precision: 4,
+      allowNegative: false,
+      modes: [
+        { label: "miles to km", from: "miles", to: "km", formula: "km = miles × 1.609344", convert: n => n * 1.609344 },
+        { label: "km to miles", from: "km", to: "miles", formula: "miles = km ÷ 1.609344", convert: n => n / 1.609344 }
+      ]
+    },
+    mass: {
+      title: "Mass converter",
+      inputName: "Mass",
+      placeholder: "e.g. 500",
+      precision: 4,
+      allowNegative: false,
+      modes: [
+        { label: "grams to oz", from: "grams", to: "oz", formula: "oz = grams ÷ 28.349523125", convert: n => n / 28.349523125 },
+        { label: "oz to grams", from: "oz", to: "grams", formula: "grams = oz × 28.349523125", convert: n => n * 28.349523125 }
+      ]
+    },
+    currency: {
+      title: "Currency converter",
+      inputName: "Amount",
+      placeholder: "e.g. 100",
+      precision: 2,
+      allowNegative: false,
+      modes: [
+        { label: "USD to EUR", from: "USD", to: "EUR" },
+        { label: "EUR to USD", from: "EUR", to: "USD" }
+      ]
+    }
+  };
+
+  const appElement = document.getElementById("app");
+  const titleElement = document.getElementById("app-title");
+  const input = document.getElementById("input");
+  const inputLabel = document.getElementById("input-label");
+  const valueElement = document.getElementById("value");
+  const noteElement = document.getElementById("note");
+  const forwardRadio = document.getElementById("mode-forward");
+  const reverseRadio = document.getElementById("mode-reverse");
+  const forwardLabel = document.getElementById("mode-forward-label");
+  const reverseLabel = document.getElementById("mode-reverse-label");
+  const dockButtons = [...document.querySelectorAll(".dock-item")];
+  const numberFormatters = new Map();
+
+  const appStates = Object.fromEntries(
+    Object.keys(apps).map(id => [id, { direction: "forward", input: "" }])
+  );
+  let activeAppId = "temperature";
+
+  // Keep the short-lived in-memory cache, and persist the last successful rate for offline use.
+  const RATE_CACHE_MS = 30 * 60 * 1000;
+  const CURRENCY_STORAGE_KEY = "converterSuite.currencyRate.v1";
+  let currencyRate = null;
+  let currencyRateDate = null;
+  let currencyFetchedAt = 0;
+  let currencyLoading = false;
+  let currencyLoadError = "";
+  let currencyRequestId = 0;
+
+  function restoreCurrencyRate() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CURRENCY_STORAGE_KEY) || "null");
+      const savedAt = saved && Date.parse(saved.savedAt);
+      if (
+        saved && saved.version === 1 &&
+        Number.isFinite(saved.rate) && saved.rate > 0 &&
+        /^\d{4}-\d{2}-\d{2}$/.test(saved.date) &&
+        Number.isFinite(savedAt) && savedAt > 0
+      ) {
+        currencyRate = saved.rate;
+        currencyRateDate = saved.date;
+        // Treat a rate restored after a page reload as stale until an online refresh succeeds.
+        currencyFetchedAt = 0;
+        currencyLoadError = "Saved exchange rate loaded; checking for an update when online.";
+      }
+    } catch (error) {
+      // Storage may be unavailable or contain malformed data; online retrieval can still work.
+    }
+  }
+
+  function persistCurrencyRate() {
+    try {
+      localStorage.setItem(CURRENCY_STORAGE_KEY, JSON.stringify({
+        version: 1,
+        rate: currencyRate,
+        date: currencyRateDate,
+        savedAt: new Date().toISOString()
+      }));
+      return true;
+    } catch (error) {
+      // Keep the freshly retrieved rate in memory even if persistent storage is unavailable.
+      return false;
+    }
+  }
+
+  restoreCurrencyRate();
+
+  function formatterFor(appId) {
+    const precision = apps[appId].precision;
+    if (!numberFormatters.has(precision)) {
+      numberFormatters.set(precision, new Intl.NumberFormat(undefined, {
+        maximumFractionDigits: precision
+      }));
+    }
+    return numberFormatters.get(precision);
+  }
+
+  function show(text, message, { idle = false, error = false } = {}) {
+    valueElement.textContent = text;
+    valueElement.classList.toggle("idle", idle);
+    noteElement.textContent = message;
+    noteElement.classList.toggle("error", error);
+  }
+
+  function selectedDirection() {
+    return reverseRadio.checked ? "reverse" : "forward";
+  }
+
+  function selectedMode() {
+    const config = apps[activeAppId];
+    return config.modes[selectedDirection() === "forward" ? 0 : 1];
+  }
+
+  function formatRate(rate) {
+    return new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format(rate);
+  }
+
+  function rateDescription(mode) {
+    const rate = mode.from === "USD" ? currencyRate : 1 / currencyRate;
+    const staleNotice = currencyLoadError && currencyRate
+      ? ` · ${currencyLoadError.replace(/[.]+$/, "")}`
+      : "";
+    return `1 ${mode.from} = ${formatRate(rate)} ${mode.to} · ECB reference rate (${currencyRateDate})${staleNotice}`;
+  }
+
+  function updateLabels() {
+    const config = apps[activeAppId];
+    const mode = selectedMode();
+    appElement.dataset.app = activeAppId;
+    appElement.dataset.direction = selectedDirection();
+    titleElement.textContent = config.title;
+    forwardLabel.textContent = config.modes[0].label;
+    reverseLabel.textContent = config.modes[1].label;
+    inputLabel.textContent = `${config.inputName} in ${mode.from}`;
+    input.placeholder = config.placeholder;
+  }
+
+  function renderApp(appId) {
+    if (!Object.prototype.hasOwnProperty.call(apps, appId)) return;
+
+    // Invalidate an older currency request when navigating away from that app.
+    if (activeAppId === "currency" && appId !== "currency") {
+      currencyRequestId++;
+      currencyLoading = false;
+    }
+
+    activeAppId = appId;
+    const state = appStates[appId];
+    forwardRadio.checked = state.direction === "forward";
+    reverseRadio.checked = state.direction === "reverse";
+    input.value = state.input;
+
+    dockButtons.forEach(button => {
+      if (button.dataset.app === appId) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+
+    updateLabels();
+    update();
+
+    if (appId === "currency") {
+      void ensureCurrencyRate();
+    }
+  }
+
+  async function ensureCurrencyRate(forceRefresh = false) {
+    if (!forceRefresh && currencyRate && Date.now() - currencyFetchedAt < RATE_CACHE_MS) {
+      update();
+      return;
+    }
+    if (currencyLoading) return;
+
+    // navigator.onLine is a useful early signal; fetch errors below handle networks
+    // that report themselves online but cannot reach the exchange-rate service.
+    if (navigator.onLine === false) {
+      currencyLoadError = currencyRate
+        ? `Offline — using the last saved ECB reference rate dated ${currencyRateDate}.`
+        : "Offline — no saved exchange rate is available yet. Connect to the internet once to download a rate.";
+      if (activeAppId === "currency") update();
+      return;
+    }
+
+    currencyLoading = true;
+    currencyLoadError = "";
+    const requestId = ++currencyRequestId;
+    if (activeAppId === "currency") {
+      show("…", "Fetching the latest available ECB reference rate…", { idle: true });
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(
+        "https://api.frankfurter.dev/v2/rate/usd/eur?providers=ecb",
+        { signal: controller.signal, cache: "no-store" }
+      );
+      if (!response.ok) throw new Error(`Exchange-rate service returned HTTP ${response.status}.`);
+      const data = await response.json();
+      if (!data || !Number.isFinite(data.rate) || data.rate <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) {
+        throw new Error("The exchange-rate service returned an unexpected response.");
+      }
+      if (requestId !== currencyRequestId) return;
+      currencyRate = data.rate;
+      currencyRateDate = data.date;
+      currencyFetchedAt = Date.now();
+      currencyLoadError = persistCurrencyRate()
+        ? ""
+        : "Rate updated for this session, but browser storage is unavailable; offline persistence could not be saved.";
+    } catch (error) {
+      if (requestId !== currencyRequestId) return;
+      currencyLoadError = error.name === "AbortError"
+        ? "The exchange-rate request timed out."
+        : "Unable to retrieve an exchange rate. Check your internet connection.";
+      if (currencyRate) {
+        currencyLoadError = `Refresh failed; using the last saved ECB reference rate dated ${currencyRateDate}.`;
+      } else {
+        currencyLoadError += " Connect to the internet once to download a rate.";
+      }
+    } finally {
+      clearTimeout(timeoutId);
+      if (requestId === currencyRequestId) {
+        currencyLoading = false;
+        if (activeAppId === "currency") update();
+      }
+    }
+  }
+
+  window.addEventListener("offline", () => {
+    currencyLoadError = currencyRate
+      ? `Offline — using the last saved ECB reference rate dated ${currencyRateDate}.`
+      : "Offline — no saved exchange rate is available yet. Connect to the internet once to download a rate.";
+    if (activeAppId === "currency") update();
+  });
+
+  window.addEventListener("online", () => {
+    // Refresh immediately after reconnection, even if the 30-minute memory cache is fresh.
+    void ensureCurrencyRate(true);
+  });
+
+  function parseInput(rawInput) {
+    const raw = rawInput.trim().replace(",", ".").replace("\u2212", "-");
+    if (raw === "") return { empty: true };
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(raw)) {
+      return { error: "Enter a number, like 21.5 or -4." };
+    }
+    const number = Number(raw);
+    if (!Number.isFinite(number)) return { error: "That number is too large to convert." };
+    return { number };
+  }
+
+  function update() {
+    const config = apps[activeAppId];
+    const mode = selectedMode();
+    updateLabels();
+
+    const parsed = parseInput(input.value);
+    if (parsed.empty) {
+      if (activeAppId === "currency") {
+        if (currencyRate) {
+          show("–", `Enter an amount to convert it. ${rateDescription(mode)}.`, { idle: true });
+        } else if (currencyLoading) {
+          show("–", "Fetching the latest available ECB reference rate…", { idle: true });
+        } else if (currencyLoadError) {
+          show("–", currencyLoadError, { idle: true, error: true });
+        } else {
+          show("–", "Enter an amount to convert it.", { idle: true });
+        }
+      } else {
+        show("–", `Enter a ${config.inputName.toLowerCase()} to convert it.`, { idle: true });
+      }
+      return;
+    }
+    if (parsed.error) {
+      show("–", parsed.error, { idle: true, error: true });
+      return;
+    }
+
+    const number = parsed.number;
+    if (activeAppId === "temperature") {
+      const minimum = config.minimums[selectedDirection() === "forward" ? 0 : 1];
+      if (number < minimum) {
+        const nf = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+        show("–", `That is below absolute zero (${nf.format(minimum)} ${mode.from}).`, { idle: true, error: true });
+        return;
+      }
+    } else if (!config.allowNegative && number < 0) {
+      show("–", "Enter a zero or positive amount.", { idle: true, error: true });
+      return;
+    }
+
+    if (activeAppId === "currency" && !currencyRate) {
+      if (currencyLoading) {
+        show("…", "Fetching the latest available ECB reference rate…", { idle: true });
+      } else {
+        show("–", currencyLoadError || "No exchange rate is currently available. Select another app and return to Currency to retry.", { idle: true, error: true });
+      }
+      return;
+    }
+
+    let converted;
+    if (activeAppId === "currency") {
+      const rate = mode.from === "USD" ? currencyRate : 1 / currencyRate;
+      converted = number * rate;
+    } else {
+      converted = mode.convert(number);
+    }
+
+    if (!Number.isFinite(converted)) {
+      show("–", "The result is too large to display.", { idle: true, error: true });
+      return;
+    }
+
+    const precision = config.precision;
+    const factor = 10 ** precision;
+    const scaled = converted * factor;
+    const rounded = Number.isFinite(scaled) ? Math.round(scaled) / factor : converted;
+    const cleanResult = Object.is(rounded, -0) ? 0 : rounded;
+    const formatted = formatterFor(activeAppId).format(cleanResult);
+
+    if (activeAppId === "currency") {
+      show(`${formatted} ${mode.to}`, `${rateDescription(mode)}. Rates are for reference, not transaction pricing.`);
+    } else {
+      show(`${formatted} ${mode.to}`, mode.formula);
+    }
+  }
+
+  // Preserve the original light/dark theme behavior and localStorage key.
+  const root = document.documentElement;
+  const themeButton = document.getElementById("theme");
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches;
+  const syncThemeButton = () => {
+    themeButton.textContent = isDark() ? "Light theme" : "Dark theme";
+  };
+
+  themeButton.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (error) { /* Ignore unavailable storage. */ }
+    syncThemeButton();
+  });
+  systemDark.addEventListener("change", syncThemeButton);
+  syncThemeButton();
+
+  input.addEventListener("input", () => {
+    appStates[activeAppId].input = input.value;
+    update();
+  });
+
+  document.querySelectorAll('input[name="mode"]').forEach(radio => {
+    radio.addEventListener("change", () => {
+      appStates[activeAppId].direction = selectedDirection();
+      update();
+    });
+  });
+
+  dockButtons.forEach(button => {
+    button.addEventListener("click", () => renderApp(button.dataset.app));
+  });
+
+  renderApp("temperature");
+</script>
+</body>
+</html>
