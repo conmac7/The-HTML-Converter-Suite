@@ -100,6 +100,31 @@
   .modes input:checked + label { background: var(--ink); color: var(--card); }
   .modes input:focus-visible + label { outline: 3px solid var(--in); outline-offset: 2px; }
 
+  /* Area-only selector for choosing between metric area and land-area units. */
+  .area-pair-field { display: none; margin: 0 0 0.85rem; }
+  .area-pair-field.is-visible { display: block; }
+  .area-pair-field label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .area-pair-field select {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+  }
+  .area-pair-field select:focus-visible {
+    outline: 3px solid var(--in);
+    outline-offset: 2px;
+    border-color: var(--in);
+  }
+
   .field label { display: block; margin-bottom: 0.4rem; color: var(--muted); font-size: 0.9rem; }
   .field input {
     width: 100%;
@@ -256,6 +281,14 @@
     <button type="button" class="theme" id="theme">Dark theme</button>
   </header>
 
+  <div class="area-pair-field" id="area-pair-field">
+    <label for="area-pair">Area unit pair</label>
+    <select id="area-pair" aria-label="Choose area units">
+      <option value="square">Square feet ↔ square metres</option>
+      <option value="land">Acres ↔ Greek stremmata</option>
+    </select>
+  </div>
+
   <fieldset class="modes">
     <legend>Conversion direction</legend>
     <input type="radio" name="mode" id="mode-forward" value="forward" checked>
@@ -355,6 +388,10 @@
       modes: [
         { label: "sq ft to m²", from: "sq ft", to: "m²", formula: "m² = sq ft × 0.09290304", convert: n => n * 0.09290304 },
         { label: "m² to sq ft", from: "m²", to: "sq ft", formula: "sq ft = m² × 10.7639104167", convert: n => n / 0.09290304 }
+      ],
+      landModes: [
+        { label: "acres to stremmata", from: "acres", to: "stremmata", formula: "stremmata = acres × 4.0468564224", convert: n => n * 4.0468564224 },
+        { label: "stremmata to acres", from: "stremmata", to: "acres", formula: "acres = stremmata ÷ 4.0468564224", convert: n => n / 4.0468564224 }
       ]
     },
     length: {
@@ -402,11 +439,17 @@
   const reverseRadio = document.getElementById("mode-reverse");
   const forwardLabel = document.getElementById("mode-forward-label");
   const reverseLabel = document.getElementById("mode-reverse-label");
+  const areaPairField = document.getElementById("area-pair-field");
+  const areaPairSelect = document.getElementById("area-pair");
   const dockButtons = [...document.querySelectorAll(".dock-item")];
   const numberFormatters = new Map();
 
   const appStates = Object.fromEntries(
-    Object.keys(apps).map(id => [id, { direction: "forward", input: "" }])
+    Object.keys(apps).map(id => [id, {
+      direction: "forward",
+      input: "",
+      ...(id === "area" ? { areaPair: "square" } : {})
+    }])
   );
   let activeAppId = "temperature";
 
@@ -479,9 +522,17 @@
     return reverseRadio.checked ? "reverse" : "forward";
   }
 
+  function modesFor(appId) {
+    const config = apps[appId];
+    if (appId === "area" && appStates.area.areaPair === "land") {
+      return config.landModes;
+    }
+    return config.modes;
+  }
+
   function selectedMode() {
-    const config = apps[activeAppId];
-    return config.modes[selectedDirection() === "forward" ? 0 : 1];
+    const modes = modesFor(activeAppId);
+    return modes[selectedDirection() === "forward" ? 0 : 1];
   }
 
   function formatRate(rate) {
@@ -498,12 +549,15 @@
 
   function updateLabels() {
     const config = apps[activeAppId];
+    const modes = modesFor(activeAppId);
     const mode = selectedMode();
     appElement.dataset.app = activeAppId;
     appElement.dataset.direction = selectedDirection();
+    areaPairField.classList.toggle("is-visible", activeAppId === "area");
+    if (activeAppId === "area") areaPairSelect.value = appStates.area.areaPair;
     titleElement.textContent = config.title;
-    forwardLabel.textContent = config.modes[0].label;
-    reverseLabel.textContent = config.modes[1].label;
+    forwardLabel.textContent = modes[0].label;
+    reverseLabel.textContent = modes[1].label;
     inputLabel.textContent = `${config.inputName} in ${mode.from}`;
     input.placeholder = config.placeholder;
   }
@@ -693,7 +747,10 @@
     if (activeAppId === "currency") {
       show(`${formatted} ${mode.to}`, `${rateDescription(mode)}. Rates are for reference, not transaction pricing.`);
     } else {
-      show(`${formatted} ${mode.to}`, mode.formula);
+      const outputUnit = activeAppId === "area" && appStates.area.areaPair === "land" && cleanResult === 1
+        ? (mode.to === "acres" ? "acre" : "stremma")
+        : mode.to;
+      show(`${formatted} ${outputUnit}`, mode.formula);
     }
   }
 
@@ -725,6 +782,12 @@
       appStates[activeAppId].direction = selectedDirection();
       update();
     });
+  });
+
+  areaPairSelect.addEventListener("change", () => {
+    if (activeAppId !== "area") return;
+    appStates.area.areaPair = areaPairSelect.value === "land" ? "land" : "square";
+    update();
   });
 
   dockButtons.forEach(button => {
