@@ -1,0 +1,67 @@
+# The HTML Converter Suite
+
+![The HTML Converter Suite](converter-suite-app-icon.png)
+
+A lightweight, responsive, self-hosted collection of everyday converters built with plain HTML, CSS, and JavaScript. The suite brings five conversion tools together in one interface with a macOS-inspired application Dock.
+
+## Demo
+
+**[Open The HTML Converter Suite demo](https://conmac7.github.io/The-HTML-Converter-Suite/releases/The-HTML-Converter-Suite.html)**
+
+The demo is served through GitHub Pages. It will be available once GitHub Pages is enabled for this repository and the deployment has completed.
+
+## Features
+
+- **Temperature:** Celsius (°C) ↔ Fahrenheit (°F)
+- **Area:** square feet (sq ft) ↔ square metres (m²)
+- **Length:** miles ↔ kilometres (km)
+- **Mass:** grams (g) ↔ ounces (oz, avoirdupois)
+- **Currency:** US dollars (USD) ↔ euros (EUR)
+- macOS-inspired Dock for switching between converters.
+- Responsive layout for desktop, tablet, and mobile screens.
+- Light and dark themes, including system-theme detection and saved theme preference.
+- Input validation and automatic conversion as you type.
+- Standalone application: no JavaScript framework, package installation, or build step required.
+
+## Currency conversion and offline support
+
+The currency converter retrieves the USD/EUR reference rate from the [Frankfurter API](https://frankfurter.dev/), using the European Central Bank (ECB) rate provider.
+
+- When an internet connection is available, the app can retrieve an updated rate.
+- The latest successfully retrieved rate is saved in the browser's `localStorage`.
+- When offline, the converter uses the latest rate saved in that browser profile.
+- If an online refresh fails, the previously saved rate is retained.
+
+**First-use requirement:** The currency converter needs an internet connection at least once to obtain its first exchange rate. Offline currency conversion is then available using the saved rate. Exchange rates are reference rates, not guaranteed bank, card, or cash-exchange transaction rates.
+
+Saved rates are specific to the browser profile and application origin. Clearing that browser's site data, changing browser profiles, or opening the app under a different origin may mean the saved rate is unavailable there.
+
+## Run locally
+
+1. Download or clone this repository.
+2. Open `releases/The-HTML-Converter-Suite.html` in a modern web browser.
+
+For more consistent browser storage behavior and access from other devices on your local network, serve the repository through a local HTTP server and open the resulting address. To access it from a phone or tablet, the computer hosting the server and the mobile device must be connected to the same network, and the server must accept local-network connections.
+
+## Self-hosting
+
+The application is a static HTML file and can be served by any static web server. No backend service is required for the unit converters. Internet access is only needed to retrieve or refresh the currency reference rate; the saved rate supports offline currency conversions afterward.
+
+## Repository structure
+
+```text
+.
+├── converter-suite-app-icon.png
+├── current-app-GUI.jpg
+├── new-concept-app-gui.jpg
+└── releases/
+    ├── The-HTML-Converter-Suite.html
+    ├── converter-suite-v2.html
+    └── temperature-converter.ver.1.0.html
+```
+
+The recommended current application file is [`releases/The-HTML-Converter-Suite.html`](releases/The-HTML-Converter-Suite.html). Previous release files are retained in the `releases/` directory.
+
+## Version history
+
+See the repository's [GitHub Releases](https://github.com/conmac7/The-HTML-Converter-Suite/releases) for published versions and release notes.
