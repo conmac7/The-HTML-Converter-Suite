@@ -267,6 +267,52 @@
   .time-duration-section[hidden],
   .time-date-section[hidden] { display: none !important; }
   .time-format-field { max-width: 24rem; }
+  .time-segment-control {
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    width: 100%;
+    min-height: 2.9rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: transparent;
+  }
+  .time-segment-control:focus-within {
+    outline: 3px solid var(--cold);
+    outline-offset: 1px;
+    border-color: var(--cold);
+  }
+  .time-segment-control .time-segment {
+    flex: 0 0 auto;
+    width: 2.2ch;
+    min-width: 2ch;
+    max-width: 8ch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    color: var(--ink);
+    background: transparent;
+    font: inherit;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    caret-color: var(--cold);
+  }
+  .time-segment-control .time-segment:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .time-segment-control .time-segment::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  .time-segment-separator {
+    color: var(--muted);
+    user-select: none;
+  }
   .time-unit-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -600,8 +646,19 @@
   <section class="time-converter" aria-label="Time converter">
     <div class="time-duration-section" id="time-duration-section">
     <div class="time-format-field time-field">
-      <label for="time-format">Duration (YY:DD:HH:MM:SS)</label>
-      <input id="time-format" type="text" inputmode="text" autocomplete="off" placeholder="e.g. 02:000:00:00:00" aria-describedby="time-format-note">
+      <label id="time-format-label">Duration (YY:DD:HH:MM:SS)</label>
+      <div class="time-segment-control" role="group" aria-labelledby="time-format-label" aria-describedby="time-format-note">
+        <input class="time-segment" data-time-segment="years" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YY" aria-label="Years">
+        <span class="time-segment-separator" aria-hidden="true">:</span>
+        <input class="time-segment" data-time-segment="days" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="DD" aria-label="Days">
+        <span class="time-segment-separator" aria-hidden="true">:</span>
+        <input class="time-segment" data-time-segment="hours" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="2" placeholder="HH" aria-label="Hours">
+        <span class="time-segment-separator" aria-hidden="true">:</span>
+        <input class="time-segment" data-time-segment="minutes" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="2" placeholder="MM" aria-label="Minutes">
+        <span class="time-segment-separator" aria-hidden="true">:</span>
+        <input class="time-segment" data-time-segment="seconds" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="2" placeholder="SS" aria-label="Seconds">
+      </div>
+      <input id="time-format" type="hidden">
     </div>
     <p class="time-format-note" id="time-format-note" role="status" aria-live="polite"></p>
 
@@ -808,7 +865,9 @@
     years: document.getElementById("time-years")
   };
   const timeFormatInput = document.getElementById("time-format");
+  const timeSegmentInputs = [...document.querySelectorAll(".time-segment")];
   const timeFormatNote = document.getElementById("time-format-note");
+  let timeSegmentsStarted = false;
   const timeStartInput = document.getElementById("time-start");
   const timeEndInput = document.getElementById("time-end");
   const timeUnitNote = document.getElementById("time-unit-note");
@@ -980,6 +1039,38 @@
     timeFormatNote.classList.remove("error");
     timeUnitNote.textContent = "";
     timeUnitNote.classList.remove("error");
+  }
+
+  function syncTimeSegments(editedIndex = -1, commit = false) {
+    // Once a segment is edited, untouched segments become zero instead of requiring user input.
+    if (timeSegmentsStarted && editedIndex >= 0 && timeSegmentInputs[editedIndex].value.trim() !== "") {
+      timeSegmentInputs.forEach((element, index) => {
+        if (index !== editedIndex && element.value.trim() === "") element.value = "00";
+      });
+    }
+
+    // Normalize displayed values when leaving a segment, while retaining variable-length years and days.
+    if (commit && timeSegmentsStarted) {
+      timeSegmentInputs.forEach(element => {
+        const current = element.value.trim();
+        if (current === "") {
+          element.value = "00";
+        } else if (/^\d+$/.test(current)) {
+          element.value = current.padStart(2, "0");
+        }
+      });
+    }
+
+    // Let years and days expand naturally when larger values are entered.
+    timeSegmentInputs.forEach(element => {
+      element.style.width = `${Math.min(8, Math.max(2, element.value.length))}ch`;
+    });
+
+    const components = timeSegmentInputs.map(element => element.value.trim());
+    timeFormatInput.value = timeSegmentsStarted
+      ? components.map(component => component === "" ? "0" : component).join(":")
+      : "";
+    updateTimeFormatConversion();
   }
 
   function formatTimePart(value, singular, plural) {
@@ -1512,7 +1603,35 @@
   Object.keys(timeUnitInputs).forEach(unit => {
     timeUnitInputs[unit].addEventListener("input", () => updateTimeUnitConversion(unit));
   });
-  timeFormatInput.addEventListener("input", updateTimeFormatConversion);
+  timeSegmentInputs.forEach((segment, index) => {
+    segment.addEventListener("focus", () => segment.select());
+    segment.addEventListener("input", () => {
+      if (segment.value !== "") timeSegmentsStarted = true;
+      syncTimeSegments(index);
+    });
+    segment.addEventListener("blur", () => syncTimeSegments(-1, true));
+    segment.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
+        event.preventDefault();
+        timeSegmentsStarted = false;
+        timeSegmentInputs.forEach(element => {
+          element.value = "";
+          element.style.width = "2.2ch";
+        });
+        timeFormatInput.value = "";
+        updateTimeFormatConversion();
+      } else if (event.key === "ArrowLeft" && index > 0) {
+        event.preventDefault();
+        timeSegmentInputs[index - 1].focus();
+      } else if (event.key === "ArrowRight" && index < timeSegmentInputs.length - 1) {
+        event.preventDefault();
+        timeSegmentInputs[index + 1].focus();
+      } else if (event.key === "Backspace" && segment.value === "" && index > 0) {
+        event.preventDefault();
+        timeSegmentInputs[index - 1].focus();
+      }
+    });
+  });
   timeStartInput.addEventListener("input", updateTimeDateRange);
   timeEndInput.addEventListener("input", updateTimeDateRange);
 
