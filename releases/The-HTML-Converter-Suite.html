@@ -693,12 +693,6 @@
   function renderApp(appId) {
     if (!Object.prototype.hasOwnProperty.call(apps, appId)) return;
 
-    // Invalidate an older currency request when navigating away from that app.
-    if (activeAppId === "currency" && appId !== "currency") {
-      currencyRequestId++;
-      currencyLoading = false;
-    }
-
     activeAppId = appId;
     const state = appStates[appId];
     forwardRadio.checked = state.direction === "forward";
