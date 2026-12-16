@@ -2,7 +2,7 @@
 
 ![The HTML Converter Suite](converter-suite-app-icon.png)
 
-A lightweight, responsive, self-hosted collection of everyday converters built with plain HTML, CSS, and JavaScript. The suite brings five conversion tools together in one interface, with a compact, macOS-inspired floating Menu Bar for theme selection and an application Dock for switching between converters.
+A lightweight, responsive, self-hosted collection of everyday converters built with plain HTML, CSS, and JavaScript. The suite brings six conversion tools together in one interface, with a compact, macOS-inspired floating Menu Bar for theme selection and an application Dock for switching between converters.
 
 ## Demo
 
@@ -17,10 +17,14 @@ The demo is served through GitHub Pages.
 - **Length:** miles ↔ kilometres (km)
 - **Mass:** grams (g) ↔ ounces (oz, avoirdupois)
 - **Currency:** US dollars (USD) ↔ euros (EUR)
+- **Time:** milliseconds (ms), seconds (s), minutes (min), hours (h), days (d), months (mo), and years (yr).
+- The Time converter supports real-time, bidirectional conversion: entering a value in any unit automatically updates the other six units.
+- **Average Gregorian durations:** 1 year = 365.2425 days; 1 month = 30.436875 days.
+- **Date-range duration calculator:** Select a starting date and time and an ending date and time to calculate the elapsed duration, displayed as both a years/months/days breakdown and total days.
 - **macOS-inspired floating Menu Bar** with a dedicated Theme dropdown.
 - **Three selectable themes:** Green Neon Terminal, Dark, and Light.
 - Theme preferences are saved in the browser using `localStorage`.
-- **macOS-inspired application Dock** for switching between the five converters.
+- **macOS-inspired application Dock** for switching between the six converters.
 - Responsive layout for desktop, tablet, and mobile screens.
 - Input validation and automatic conversion as you type.
 - **Number input:** Accepts decimal points or commas and comma/point thousands grouping. When a single separator is followed by exactly three digits (for example, `1,234`), the browser's locale determines whether it is treated as a decimal or thousands separator.
@@ -48,7 +52,7 @@ For more consistent browser storage behavior and access from other devices on yo
 
 ## Self-hosting
 
-The application is a static HTML file and can be served by any static web server. No backend service is required for the unit converters. Internet access is only needed to retrieve or refresh the currency reference rate; the saved rate supports offline currency conversions afterward.
+The application is a static HTML file and can be served by any static web server. No backend service is required. All five non-currency converters, including the Time converter and its date-range calculator, work without an external service. Internet access is only needed to retrieve or refresh the currency reference rate; the saved rate supports offline currency conversions afterward.
 
 ## Repository structure
 
