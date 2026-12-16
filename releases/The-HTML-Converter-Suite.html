@@ -397,6 +397,12 @@
 </style>
 <script>
   const THEME_STORAGE_KEY = "converterSuite.theme.v1";
+  // Browser toolbar colour per theme; keep in sync with each theme's --bg value.
+  const THEME_COLORS = { "green-neon": "#080b08", dark: "#0f1820", light: "#eef2f6" };
+  function syncThemeColor(theme) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && THEME_COLORS[theme]) meta.setAttribute("content", THEME_COLORS[theme]);
+  }
   try {
     const supportedThemes = ["green-neon", "dark", "light"];
     const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
@@ -408,6 +414,7 @@
     // Green Neon Terminal remains the default when storage is unavailable.
     document.documentElement.dataset.theme = "green-neon";
   }
+  syncThemeColor(document.documentElement.dataset.theme);
 </script>
 </head>
 <body>
@@ -551,6 +558,7 @@
       inputName: "Amount",
       placeholder: "e.g. 100",
       precision: 2,
+      minimumFractionDigits: 2,
       allowNegative: false,
       modes: [
         { label: "USD to EUR", from: "USD", to: "EUR" },
@@ -558,6 +566,8 @@
       ]
     }
   };
+
+  const SINGULAR_UNITS = { miles: "mile", grams: "gram", acres: "acre", stremmata: "stremma" };
 
   const appElement = document.getElementById("app");
   const titleElement = document.getElementById("app-title");
@@ -632,13 +642,14 @@
   restoreCurrencyRate();
 
   function formatterFor(appId) {
-    const precision = apps[appId].precision;
-    if (!numberFormatters.has(precision)) {
-      numberFormatters.set(precision, new Intl.NumberFormat(undefined, {
+    if (!numberFormatters.has(appId)) {
+      const { precision, minimumFractionDigits = 0 } = apps[appId];
+      numberFormatters.set(appId, new Intl.NumberFormat(undefined, {
+        minimumFractionDigits,
         maximumFractionDigits: precision
       }));
     }
-    return numberFormatters.get(precision);
+    return numberFormatters.get(appId);
   }
 
   function show(text, message, { idle = false, error = false } = {}) {
@@ -935,18 +946,19 @@
       return;
     }
 
-    const precision = config.precision;
-    const factor = 10 ** precision;
-    const scaled = converted * factor;
-    const rounded = Number.isFinite(scaled) ? Math.round(scaled) / factor : converted;
-    const cleanResult = Object.is(rounded, -0) ? 0 : rounded;
-    const formatted = formatterFor(activeAppId).format(cleanResult);
+    // Intl.NumberFormat rounds correctly (including at half boundaries and for negatives);
+    // only values that would display as a negative zero are collapsed to 0.
+    const halfUnit = 0.5 / 10 ** config.precision;
+    const cleanResult = Math.abs(converted) < halfUnit ? 0 : converted;
+    const formatter = formatterFor(activeAppId);
+    const formatted = formatter.format(cleanResult);
 
     if (activeAppId === "currency") {
       show(`${formatted} ${mode.to}`, `${rateDescription(mode)}. Rates are for reference, not transaction pricing.`);
     } else {
-      const outputUnit = activeAppId === "area" && appStates.area.areaPair === "land" && cleanResult === 1
-        ? (mode.to === "acres" ? "acre" : "stremma")
+      // Use the singular unit when the displayed value is exactly 1.
+      const outputUnit = formatted === formatter.format(1)
+        ? (SINGULAR_UNITS[mode.to] || mode.to)
         : mode.to;
       show(`${formatted} ${outputUnit}`, mode.formula);
     }
@@ -991,6 +1003,7 @@
   function applyTheme(theme) {
     const next = themeOrder.includes(theme) ? theme : "green-neon";
     root.dataset.theme = next;
+    syncThemeColor(next);
     try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (error) { /* Ignore unavailable storage. */ }
     syncThemeMenu();
     closeThemeMenu(true);
