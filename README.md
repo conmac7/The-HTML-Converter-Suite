@@ -8,7 +8,7 @@ A lightweight, responsive, self-hosted collection of everyday converters built w
 
 **[Open The HTML Converter Suite demo](https://conmac7.github.io/The-HTML-Converter-Suite/releases/The-HTML-Converter-Suite.html)**
 
-The demo is served through GitHub Pages. It will be available once GitHub Pages is enabled for this repository and the deployment has completed.
+The demo is served through GitHub Pages.
 
 ## Features
 
