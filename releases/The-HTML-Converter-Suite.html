@@ -94,6 +94,7 @@
     width: min(23.45rem, calc(100vw - 1rem));
     display: flex;
     align-items: center;
+    gap: 0.25rem;
     min-height: 2.55rem;
     padding: 0 0.55rem;
     background: color-mix(in srgb, var(--card) 76%, transparent);
@@ -102,6 +103,15 @@
     box-shadow: 0 12px 35px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 13%);
     backdrop-filter: blur(20px) saturate(1.45);
     -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  }
+  .menu-logo {
+    display: block;
+    flex: 0 0 1.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: var(--cold);
+    -webkit-mask: url("../logo-for-converter-suite.png") center / contain no-repeat;
+    mask: url("../logo-for-converter-suite.png") center / contain no-repeat;
   }
   .menu-group {
     position: relative;
@@ -582,6 +592,7 @@
 </head>
 <body>
 <nav class="menu-bar" aria-label="Application menu">
+  <span class="menu-logo" aria-hidden="true"></span>
   <div class="menu-group">
     <button
       type="button"
