@@ -881,6 +881,8 @@
       clearUnitValues();
       timeFormatNote.textContent = message;
       timeFormatNote.classList.add("error");
+      timeUnitNote.textContent = "";
+      timeUnitNote.classList.remove("error");
     };
 
     if (rawValue === "") {
