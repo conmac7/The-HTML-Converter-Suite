@@ -243,6 +243,7 @@
   main[data-app="time"] > .result { display: none; }
   .time-converter { display: none; }
   main[data-app="time"] .time-converter { display: block; }
+  .time-format-field { max-width: 24rem; }
   .time-unit-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -272,6 +273,7 @@
     border-color: var(--cold);
   }
   .time-unit-note,
+  .time-format-note,
   .time-date-note {
     min-height: 1.25rem;
     margin: 0.5rem 0 0;
@@ -279,6 +281,7 @@
     font-size: 0.82rem;
   }
   .time-unit-note.error,
+  .time-format-note.error,
   .time-date-note.error { color: var(--warm); }
   .time-date-grid {
     display: grid;
@@ -564,6 +567,12 @@
   </div>
 
   <section class="time-converter" aria-label="Time converter">
+    <div class="time-format-field time-field">
+      <label for="time-format">Duration (YY:DD:HH:MM:SS)</label>
+      <input id="time-format" type="text" inputmode="text" autocomplete="off" placeholder="e.g. 02:000:00:00:00" aria-describedby="time-format-note">
+    </div>
+    <p class="time-format-note" id="time-format-note" role="status" aria-live="polite"></p>
+
     <div class="time-unit-grid" aria-label="Duration unit conversions">
       <div class="time-field">
         <label for="time-milliseconds">Milliseconds</label>
@@ -759,6 +768,8 @@
     months: document.getElementById("time-months"),
     years: document.getElementById("time-years")
   };
+  const timeFormatInput = document.getElementById("time-format");
+  const timeFormatNote = document.getElementById("time-format-note");
   const timeStartInput = document.getElementById("time-start");
   const timeEndInput = document.getElementById("time-end");
   const timeUnitNote = document.getElementById("time-unit-note");
@@ -806,6 +817,12 @@
   function updateTimeUnitConversion(sourceUnit) {
     const sourceInput = timeUnitInputs[sourceUnit];
     if (!sourceInput) return;
+
+    // Editing a numeric unit switches back to the existing unit-based input method.
+    timeFormatInput.value = "";
+    timeFormatNote.textContent = "";
+    timeFormatNote.classList.remove("error");
+
     const rawValue = sourceInput.value;
     const clearOtherValues = () => {
       Object.entries(timeUnitInputs).forEach(([unit, element]) => {
@@ -849,6 +866,76 @@
       element.value = timeValueFormatter.format(Math.abs(converted) < 1e-15 ? 0 : converted);
     }
 
+    timeUnitNote.textContent = "";
+    timeUnitNote.classList.remove("error");
+  }
+
+  function updateTimeFormatConversion() {
+    const rawValue = timeFormatInput.value.trim();
+    const clearUnitValues = () => {
+      Object.values(timeUnitInputs).forEach(element => {
+        element.value = "";
+      });
+    };
+    const showFormatError = message => {
+      clearUnitValues();
+      timeFormatNote.textContent = message;
+      timeFormatNote.classList.add("error");
+    };
+
+    if (rawValue === "") {
+      clearUnitValues();
+      timeFormatNote.textContent = "";
+      timeFormatNote.classList.remove("error");
+      timeUnitNote.textContent = "";
+      timeUnitNote.classList.remove("error");
+      return;
+    }
+
+    // Years and days may contain any number of digits; the clock fields are range-checked below.
+    const components = rawValue.split(":");
+    if (components.length !== 5 || components.some(component => !/^\d+$/.test(component))) {
+      showFormatError("Enter five non-negative whole numbers as years:days:hours:minutes:seconds.");
+      return;
+    }
+
+    const [years, days, hours, minutes, seconds] = components.map(Number);
+    if (![years, days, hours, minutes, seconds].every(Number.isFinite)) {
+      showFormatError("That duration is too large to convert.");
+      return;
+    }
+    if (hours > 23 || minutes > 59 || seconds > 59) {
+      showFormatError("Hours must be 0–23, and minutes and seconds must be 0–59.");
+      return;
+    }
+
+    const durationMs =
+      years * TIME_UNIT_MS.years +
+      days * TIME_UNIT_MS.days +
+      hours * TIME_UNIT_MS.hours +
+      minutes * TIME_UNIT_MS.minutes +
+      seconds * TIME_UNIT_MS.seconds;
+
+    if (!Number.isFinite(durationMs)) {
+      showFormatError("That duration is too large to convert.");
+      return;
+    }
+
+    const convertedValues = Object.entries(timeUnitInputs).map(([unit, element]) => ({
+      element,
+      value: durationMs / TIME_UNIT_MS[unit]
+    }));
+    if (convertedValues.some(item => !Number.isFinite(item.value))) {
+      showFormatError("That duration is too large to display in every unit.");
+      return;
+    }
+
+    convertedValues.forEach(({ element, value }) => {
+      element.value = timeValueFormatter.format(Math.abs(value) < 1e-15 ? 0 : value);
+    });
+
+    timeFormatNote.textContent = "";
+    timeFormatNote.classList.remove("error");
     timeUnitNote.textContent = "";
     timeUnitNote.classList.remove("error");
   }
@@ -1376,6 +1463,7 @@
   Object.keys(timeUnitInputs).forEach(unit => {
     timeUnitInputs[unit].addEventListener("input", () => updateTimeUnitConversion(unit));
   });
+  timeFormatInput.addEventListener("input", updateTimeFormatConversion);
   timeStartInput.addEventListener("input", updateTimeDateRange);
   timeEndInput.addEventListener("input", updateTimeDateRange);
 
