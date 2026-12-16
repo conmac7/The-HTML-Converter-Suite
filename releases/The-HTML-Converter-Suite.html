@@ -396,19 +396,10 @@
   }
 </style>
 <script>
+  const THEME_STORAGE_KEY = "converterSuite.theme.v1";
   try {
-    const themeStorageKey = "converterSuite.theme.v1";
     const supportedThemes = ["green-neon", "dark", "light"];
-    let savedTheme = localStorage.getItem(themeStorageKey);
-
-    // Migrate an existing preference without deleting the generic key, which may belong to another app.
-    if (savedTheme === null) {
-      const legacyTheme = localStorage.getItem("theme");
-      if (supportedThemes.includes(legacyTheme)) {
-        savedTheme = legacyTheme;
-        try { localStorage.setItem(themeStorageKey, legacyTheme); } catch (error) { /* Keep the theme for this session. */ }
-      }
-    }
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
 
     document.documentElement.dataset.theme = supportedThemes.includes(savedTheme)
       ? savedTheme
@@ -926,7 +917,7 @@
   function applyTheme(theme) {
     const next = themeOrder.includes(theme) ? theme : "green-neon";
     root.dataset.theme = next;
-    try { localStorage.setItem("converterSuite.theme.v1", next); } catch (error) { /* Ignore unavailable storage. */ }
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (error) { /* Ignore unavailable storage. */ }
     syncThemeMenu();
     closeThemeMenu(true);
   }
