@@ -234,6 +234,97 @@
   }
   .field input:focus-visible { outline: 3px solid var(--in); outline-offset: 1px; border-color: var(--in); }
 
+
+  /* Time converter: seven synchronized duration inputs and an independent date-range calculator. */
+  main[data-app="time"] { width: 100%; max-width: 48rem; }
+  main[data-app="time"] .area-pair-field,
+  main[data-app="time"] .modes,
+  main[data-app="time"] > .field,
+  main[data-app="time"] > .result { display: none; }
+  .time-converter { display: none; }
+  main[data-app="time"] .time-converter { display: block; }
+  .time-unit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem 1rem;
+  }
+  .time-field label {
+    display: block;
+    margin: 0 0 0.35rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .time-field input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.65rem 0.75rem;
+    font: inherit;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+  }
+  .time-field input:focus-visible {
+    outline: 3px solid var(--cold);
+    outline-offset: 1px;
+    border-color: var(--cold);
+  }
+  .time-unit-note,
+  .time-date-note {
+    min-height: 1.25rem;
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .time-unit-note.error,
+  .time-date-note.error { color: var(--warm); }
+  .time-date-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1rem;
+    margin-top: 1.6rem;
+  }
+  .time-date-field input { font-size: 0.95rem; }
+  .time-total { margin: 1rem auto 0; max-width: 44rem; }
+  .time-total h2 { margin: 0 0 0.65rem; font-size: 1rem; font-weight: 650; }
+  .time-total-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+  .time-total-card {
+    min-width: 0;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--card) 88%, var(--bg));
+  }
+  .time-total-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+  .time-total-value {
+    display: block;
+    color: var(--ink);
+    font-size: 1.15rem;
+    font-weight: 650;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 560px) {
+    main[data-app="time"] { padding: 1rem; }
+    .time-date-grid,
+    .time-total-grid { grid-template-columns: 1fr; }
+  }
+
   .result { margin-top: 1.5rem; min-height: 6.5rem; }
   .value {
     font-size: 3rem;
@@ -328,6 +419,7 @@
   .dock-item[data-app="length"] .dock-glyph { background: linear-gradient(145deg, #78b9ff, #3e65d8); }
   .dock-item[data-app="mass"] .dock-glyph { background: linear-gradient(145deg, #bd9bfa, #7953c8); }
   .dock-item[data-app="currency"] .dock-glyph { background: linear-gradient(145deg, #f4cd63, #d68a27); }
+  .dock-item[data-app="time"] .dock-glyph { background: linear-gradient(145deg, #8de0e0, #289bba); }
 
   /* Monochrome neon treatment for the Green Neon Terminal theme. */
   :root[data-theme="green-neon"] h1,
@@ -382,7 +474,7 @@
       padding-inline: 0.35rem;
     }
     .dock-item { width: auto; min-width: 0; flex: 1; }
-    .dock-label { font-size: 0.56rem; }
+    .dock-label { font-size: 0.5rem; }
     .dock-glyph { width: 2.55rem; height: 2.55rem; }
   }
   @media (max-height: 650px) {
@@ -470,6 +562,66 @@
     <div class="value idle" id="value">–</div>
     <p class="note" id="note">Enter a temperature to convert it.</p>
   </div>
+
+  <section class="time-converter" aria-label="Time converter">
+    <div class="time-unit-grid" aria-label="Duration unit conversions">
+      <div class="time-field">
+        <label for="time-milliseconds">Milliseconds</label>
+        <input id="time-milliseconds" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+      </div>
+      <div class="time-field">
+        <label for="time-days">Days</label>
+        <input id="time-days" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+      </div>
+      <div class="time-field">
+        <label for="time-seconds">Seconds</label>
+        <input id="time-seconds" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+      </div>
+      <div class="time-field">
+        <label for="time-months">Months</label>
+        <input id="time-months" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+      </div>
+      <div class="time-field">
+        <label for="time-minutes">Minutes</label>
+        <input id="time-minutes" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+      </div>
+      <div class="time-field">
+        <label for="time-years">Years</label>
+        <input id="time-years" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+      </div>
+      <div class="time-field">
+        <label for="time-hours">Hours</label>
+        <input id="time-hours" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+      </div>
+    </div>
+    <p class="time-unit-note" id="time-unit-note" role="status" aria-live="polite"></p>
+
+    <div class="time-date-grid" aria-label="Date range">
+      <div class="time-field time-date-field">
+        <label for="time-start">Start Date &amp; Time</label>
+        <input id="time-start" type="datetime-local" step="1">
+      </div>
+      <div class="time-field time-date-field">
+        <label for="time-end">End Date &amp; Time</label>
+        <input id="time-end" type="datetime-local" step="1">
+      </div>
+    </div>
+
+    <section class="time-total" aria-labelledby="time-total-heading">
+      <h2 id="time-total-heading">Total Calculated Duration</h2>
+      <div class="time-total-grid" aria-live="polite" aria-atomic="true">
+        <div class="time-total-card">
+          <span class="time-total-label">Calendar-style breakdown</span>
+          <output class="time-total-value" id="time-total-breakdown">–</output>
+        </div>
+        <div class="time-total-card">
+          <span class="time-total-label">Total in days</span>
+          <output class="time-total-value" id="time-total-days">–</output>
+        </div>
+      </div>
+      <p class="time-date-note" id="time-date-note" role="status" aria-live="polite">Choose a start and end date/time to calculate the total duration.</p>
+    </section>
+  </section>
 </main>
 
 <nav class="dock" aria-label="Converter applications">
@@ -496,6 +648,11 @@
   <button type="button" class="dock-item" data-app="currency" aria-label="Currency converter" title="Currency converter">
     <span class="dock-glyph" aria-hidden="true">💱</span>
     <span class="dock-label">Currency</span>
+  </button>
+
+  <button type="button" class="dock-item" data-app="time" aria-label="Time converter" title="Time converter">
+    <span class="dock-glyph" aria-hidden="true">⏱️</span>
+    <span class="dock-label">Time</span>
   </button>
 </nav>
 
@@ -563,6 +720,17 @@
         { label: "USD to EUR", from: "USD", to: "EUR" },
         { label: "EUR to USD", from: "EUR", to: "USD" }
       ]
+    },
+    time: {
+      title: "Time converter",
+      inputName: "Time",
+      placeholder: "Enter value",
+      precision: 15,
+      allowNegative: false,
+      modes: [
+        { label: "Time conversion", from: "duration", to: "duration" },
+        { label: "Time conversion", from: "duration", to: "duration" }
+      ]
     }
   };
 
@@ -582,6 +750,22 @@
   const areaPairSelect = document.getElementById("area-pair");
   const dockButtons = [...document.querySelectorAll(".dock-item")];
   const numberFormatters = new Map();
+  const timeUnitInputs = {
+    milliseconds: document.getElementById("time-milliseconds"),
+    seconds: document.getElementById("time-seconds"),
+    minutes: document.getElementById("time-minutes"),
+    hours: document.getElementById("time-hours"),
+    days: document.getElementById("time-days"),
+    months: document.getElementById("time-months"),
+    years: document.getElementById("time-years")
+  };
+  const timeStartInput = document.getElementById("time-start");
+  const timeEndInput = document.getElementById("time-end");
+  const timeUnitNote = document.getElementById("time-unit-note");
+  const timeDateNote = document.getElementById("time-date-note");
+  const timeTotalBreakdown = document.getElementById("time-total-breakdown");
+  const timeTotalDays = document.getElementById("time-total-days");
+
 
   const appStates = Object.fromEntries(
     Object.keys(apps).map(id => [id, {
@@ -591,6 +775,135 @@
     }])
   );
   let activeAppId = "temperature";
+  const TIME_DAY_MS = 24 * 60 * 60 * 1000;
+  const TIME_AVERAGE_YEAR_DAYS = 365.2425;
+  const TIME_AVERAGE_MONTH_DAYS = TIME_AVERAGE_YEAR_DAYS / 12;
+  const TIME_UNIT_MS = {
+    milliseconds: 1,
+    seconds: 1000,
+    minutes: 60 * 1000,
+    hours: 60 * 60 * 1000,
+    days: TIME_DAY_MS,
+    months: TIME_AVERAGE_MONTH_DAYS * TIME_DAY_MS,
+    years: TIME_AVERAGE_YEAR_DAYS * TIME_DAY_MS
+  };
+  const timeValueFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 15 });
+  const timeDateFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 9 });
+
+  function calculateTimeBreakdown(durationMs) {
+    if (!Number.isFinite(durationMs) || durationMs < 0) return null;
+    const totalDays = durationMs / TIME_DAY_MS;
+    const years = Math.floor(totalDays / TIME_AVERAGE_YEAR_DAYS + 1e-12);
+    let remainingDays = totalDays - years * TIME_AVERAGE_YEAR_DAYS;
+    if (remainingDays < 0 && Math.abs(remainingDays) < 1e-9) remainingDays = 0;
+    const months = Math.floor(remainingDays / TIME_AVERAGE_MONTH_DAYS + 1e-12);
+    let days = remainingDays - months * TIME_AVERAGE_MONTH_DAYS;
+    if (days < 0 && Math.abs(days) < 1e-9) days = 0;
+    if (days < 1e-12) days = 0;
+    return { totalDays, years, months, days };
+  }
+
+  function updateTimeUnitConversion(sourceUnit) {
+    const sourceInput = timeUnitInputs[sourceUnit];
+    if (!sourceInput) return;
+    const rawValue = sourceInput.value;
+    const clearOtherValues = () => {
+      Object.entries(timeUnitInputs).forEach(([unit, element]) => {
+        if (unit !== sourceUnit) element.value = "";
+      });
+    };
+
+    if (rawValue.trim() === "") {
+      clearOtherValues();
+      timeUnitNote.textContent = "";
+      timeUnitNote.classList.remove("error");
+      return;
+    }
+
+    const parsed = parseInput(rawValue);
+    if (parsed.error || parsed.empty || parsed.number < 0) {
+      clearOtherValues();
+      timeUnitNote.textContent = parsed.error || "Enter a zero or positive duration.";
+      if (parsed.number < 0) timeUnitNote.textContent = "Enter a zero or positive duration.";
+      timeUnitNote.classList.add("error");
+      return;
+    }
+
+    const durationMs = parsed.number * TIME_UNIT_MS[sourceUnit];
+    if (!Number.isFinite(durationMs)) {
+      clearOtherValues();
+      timeUnitNote.textContent = "That duration is too large to convert.";
+      timeUnitNote.classList.add("error");
+      return;
+    }
+
+    for (const [unit, element] of Object.entries(timeUnitInputs)) {
+      if (unit === sourceUnit) continue;
+      const converted = durationMs / TIME_UNIT_MS[unit];
+      if (!Number.isFinite(converted)) {
+        clearOtherValues();
+        timeUnitNote.textContent = "That duration is too large to display in every unit.";
+        timeUnitNote.classList.add("error");
+        return;
+      }
+      element.value = timeValueFormatter.format(Math.abs(converted) < 1e-15 ? 0 : converted);
+    }
+
+    timeUnitNote.textContent = "";
+    timeUnitNote.classList.remove("error");
+  }
+
+  function formatTimePart(value, singular, plural) {
+    const formatted = timeDateFormatter.format(value);
+    return formatted + " " + (Math.abs(value - 1) < 1e-9 ? singular : plural);
+  }
+
+  function updateTimeDateRange() {
+    const startValue = timeStartInput.value;
+    const endValue = timeEndInput.value;
+    const showDateError = message => {
+      timeTotalBreakdown.textContent = "–";
+      timeTotalDays.textContent = "–";
+      timeDateNote.textContent = message;
+      timeDateNote.classList.add("error");
+    };
+
+    if (!startValue || !endValue) {
+      timeTotalBreakdown.textContent = "–";
+      timeTotalDays.textContent = "–";
+      timeDateNote.textContent = "Choose a start and end date/time to calculate the total duration.";
+      timeDateNote.classList.remove("error");
+      return;
+    }
+
+    const startMs = new Date(startValue).getTime();
+    const endMs = new Date(endValue).getTime();
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
+      showDateError("Enter valid start and end dates and times.");
+      return;
+    }
+    if (endMs < startMs) {
+      showDateError("The end date and time must be after the start date and time.");
+      return;
+    }
+
+    const breakdown = calculateTimeBreakdown(endMs - startMs);
+    if (!breakdown || !Number.isFinite(breakdown.totalDays)) {
+      showDateError("The selected date range is too large to calculate.");
+      return;
+    }
+
+    const parts = [];
+    if (breakdown.years > 0) parts.push(formatTimePart(breakdown.years, "year", "years"));
+    if (breakdown.months > 0) parts.push(formatTimePart(breakdown.months, "month", "months"));
+    if (breakdown.days > 0 || parts.length === 0) parts.push(formatTimePart(breakdown.days, "day", "days"));
+
+    timeTotalBreakdown.textContent = parts.join(", ");
+    timeTotalDays.textContent = formatTimePart(breakdown.totalDays, "day", "days");
+    timeDateNote.textContent = "Calendar-style values use average Gregorian month and year durations.";
+    timeDateNote.classList.remove("error");
+  }
+
 
   // Keep the short-lived in-memory cache, and persist the last successful rate for offline use.
   const RATE_CACHE_MS = 30 * 60 * 1000;
@@ -884,6 +1197,10 @@
   }
 
   function update() {
+    if (activeAppId === "time") {
+      updateTimeDateRange();
+      return;
+    }
     const config = apps[activeAppId];
     const mode = selectedMode();
     updateLabels();
@@ -1055,6 +1372,12 @@
   });
 
   syncThemeMenu();
+
+  Object.keys(timeUnitInputs).forEach(unit => {
+    timeUnitInputs[unit].addEventListener("input", () => updateTimeUnitConversion(unit));
+  });
+  timeStartInput.addEventListener("input", updateTimeDateRange);
+  timeEndInput.addEventListener("input", updateTimeDateRange);
 
   input.addEventListener("input", () => {
     appStates[activeAppId].input = input.value;
