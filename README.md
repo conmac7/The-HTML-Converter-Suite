@@ -23,6 +23,7 @@ The demo is served through GitHub Pages.
 - **macOS-inspired application Dock** for switching between the five converters.
 - Responsive layout for desktop, tablet, and mobile screens.
 - Input validation and automatic conversion as you type.
+- **Number input:** Accepts decimal points or commas and comma/point thousands grouping. When a single separator is followed by exactly three digits (for example, `1,234`), the browser's locale determines whether it is treated as a decimal or thousands separator.
 - Standalone application: no JavaScript framework, package installation, or build step required.
 
 ## Currency conversion and offline support
