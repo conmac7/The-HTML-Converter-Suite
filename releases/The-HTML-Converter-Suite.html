@@ -114,6 +114,51 @@
     -webkit-mask: var(--menu-logo-image) center / contain no-repeat;
     mask: var(--menu-logo-image) center / contain no-repeat;
   }
+  .menu-logo {
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    appearance: none;
+  }
+  .menu-logo:focus-visible {
+    outline: 2px solid var(--cold);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  .menu-about-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 2.55rem;
+  }
+  .app-about-popover {
+    position: absolute;
+    z-index: 31;
+    top: calc(100% + 0.3rem);
+    left: 0;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 10px 28px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  }
+  .app-about-popover[hidden] { display: none; }
+  .app-about-title {
+    display: block;
+    color: var(--ink);
+    font-size: 0.88rem;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .app-about-version {
+    margin: 0.35rem 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
   .menu-group {
     position: relative;
     display: flex;
@@ -593,7 +638,13 @@
 </head>
 <body>
 <nav class="menu-bar" aria-label="Application menu">
-  <span class="menu-logo" aria-hidden="true"></span>
+  <div class="menu-about-group">
+    <button type="button" class="menu-logo" id="app-about-trigger" aria-label="About The HTML Converter Suite" aria-expanded="false" aria-controls="app-about-popover"></button>
+    <div class="app-about-popover" id="app-about-popover" role="group" aria-labelledby="app-about-title" hidden>
+      <strong class="app-about-title" id="app-about-title">The HTML Converter Suite</strong>
+      <p class="app-about-version">Current Version: <span id="app-about-version"></span></p>
+    </div>
+  </div>
   <div class="menu-group">
     <button
       type="button"
@@ -771,6 +822,8 @@
 
 <script>
   "use strict";
+
+  const APP_VERSION = "v2.5.8";
 
   const apps = {
     temperature: {
@@ -1524,6 +1577,10 @@
   const themeMenuTrigger = document.getElementById("theme-menu-trigger");
   const themeMenu = document.getElementById("theme-menu");
   const themeOptions = [...themeMenu.querySelectorAll("[data-theme-option]")];
+  const appAboutTrigger = document.getElementById("app-about-trigger");
+  const appAboutPopover = document.getElementById("app-about-popover");
+  const appAboutVersion = document.getElementById("app-about-version");
+  appAboutVersion.textContent = APP_VERSION;
   const themeOrder = ["green-neon", "dark", "light"];
   const currentTheme = () => themeOrder.includes(root.dataset.theme) ? root.dataset.theme : "green-neon";
   const selectedThemeIndex = () => Math.max(0, themeOptions.findIndex(option => option.dataset.themeOption === currentTheme()));
@@ -1555,6 +1612,13 @@
     if (returnFocus) themeMenuTrigger.focus();
   }
 
+  function closeAppAboutPopover(returnFocus = false) {
+    if (appAboutPopover.hidden) return;
+    appAboutPopover.hidden = true;
+    appAboutTrigger.setAttribute("aria-expanded", "false");
+    if (returnFocus) appAboutTrigger.focus();
+  }
+
   function applyTheme(theme) {
     const next = themeOrder.includes(theme) ? theme : "green-neon";
     root.dataset.theme = next;
@@ -1563,6 +1627,12 @@
     syncThemeMenu();
     closeThemeMenu(true);
   }
+
+  appAboutTrigger.addEventListener("click", () => {
+    const shouldOpen = appAboutPopover.hidden;
+    appAboutPopover.hidden = !shouldOpen;
+    appAboutTrigger.setAttribute("aria-expanded", String(shouldOpen));
+  });
 
   themeMenuTrigger.addEventListener("click", event => {
     // Keyboard and assistive-technology activation reports detail === 0 (a mouse or touch click reports 1+);
@@ -1601,10 +1671,16 @@
     if (!themeMenu.contains(event.target) && !themeMenuTrigger.contains(event.target)) {
       closeThemeMenu();
     }
+    if (!appAboutPopover.contains(event.target) && !appAboutTrigger.contains(event.target)) {
+      closeAppAboutPopover();
+    }
   });
 
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !themeMenu.hidden) {
+    if (event.key === "Escape" && !appAboutPopover.hidden) {
+      event.preventDefault();
+      closeAppAboutPopover(true);
+    } else if (event.key === "Escape" && !themeMenu.hidden) {
       event.preventDefault();
       closeThemeMenu(true);
     }
