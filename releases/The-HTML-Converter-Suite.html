@@ -214,10 +214,29 @@
     border: 1px solid var(--line);
     border-radius: 9px;
   }
-  .area-pair-field select:focus-visible {
+  .area-pair-field select:focus-visible,
+  .time-mode-field select:focus-visible {
     outline: 3px solid var(--in);
     outline-offset: 2px;
     border-color: var(--in);
+  }
+  .time-mode-field { display: none; margin: 0 0 0.85rem; }
+  .time-mode-field.is-visible { display: block; }
+  .time-mode-field label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .time-mode-field select {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 9px;
   }
 
   .field label { display: block; margin-bottom: 0.4rem; color: var(--muted); font-size: 0.9rem; }
@@ -243,6 +262,10 @@
   main[data-app="time"] > .result { display: none; }
   .time-converter { display: none; }
   main[data-app="time"] .time-converter { display: block; }
+  .time-duration-section,
+  .time-date-section { min-width: 0; }
+  .time-duration-section[hidden],
+  .time-date-section[hidden] { display: none !important; }
   .time-format-field { max-width: 24rem; }
   .time-unit-grid {
     display: grid;
@@ -540,6 +563,14 @@
     <h1 id="app-title">Temperature converter</h1>
   </header>
 
+  <div class="time-mode-field" id="time-mode-field">
+    <label for="time-mode">Time calculation type</label>
+    <select id="time-mode">
+      <option value="duration">Duration converter</option>
+      <option value="date-range">Date-range calculator</option>
+    </select>
+  </div>
+
   <div class="area-pair-field" id="area-pair-field">
     <label for="area-pair">Area unit pair</label>
     <select id="area-pair">
@@ -567,6 +598,7 @@
   </div>
 
   <section class="time-converter" aria-label="Time converter">
+    <div class="time-duration-section" id="time-duration-section">
     <div class="time-format-field time-field">
       <label for="time-format">Duration (YY:DD:HH:MM:SS)</label>
       <input id="time-format" type="text" inputmode="text" autocomplete="off" placeholder="e.g. 02:000:00:00:00" aria-describedby="time-format-note">
@@ -604,7 +636,9 @@
       </div>
     </div>
     <p class="time-unit-note" id="time-unit-note" role="status" aria-live="polite"></p>
+    </div>
 
+    <div class="time-date-section" id="time-date-section" hidden>
     <div class="time-date-grid" aria-label="Date range">
       <div class="time-field time-date-field">
         <label for="time-start">Start Date &amp; Time</label>
@@ -630,6 +664,7 @@
       </div>
       <p class="time-date-note" id="time-date-note" role="status" aria-live="polite">Choose a start and end date/time to calculate the total duration.</p>
     </section>
+    </div>
   </section>
 </main>
 
@@ -757,6 +792,10 @@
   const reverseLabel = document.getElementById("mode-reverse-label");
   const areaPairField = document.getElementById("area-pair-field");
   const areaPairSelect = document.getElementById("area-pair");
+  const timeModeField = document.getElementById("time-mode-field");
+  const timeModeSelect = document.getElementById("time-mode");
+  const timeDurationSection = document.getElementById("time-duration-section");
+  const timeDateSection = document.getElementById("time-date-section");
   const dockButtons = [...document.querySelectorAll(".dock-item")];
   const numberFormatters = new Map();
   const timeUnitInputs = {
@@ -782,7 +821,8 @@
     Object.keys(apps).map(id => [id, {
       direction: "forward",
       input: "",
-      ...(id === "area" ? { areaPair: "square" } : {})
+      ...(id === "area" ? { areaPair: "square" } : {}),
+      ...(id === "time" ? { timeMode: "duration" } : {})
     }])
   );
   let activeAppId = "temperature";
@@ -1097,6 +1137,13 @@
     appElement.dataset.direction = selectedDirection();
     areaPairField.classList.toggle("is-visible", activeAppId === "area");
     if (activeAppId === "area") areaPairSelect.value = appStates.area.areaPair;
+    timeModeField.classList.toggle("is-visible", activeAppId === "time");
+    if (activeAppId === "time") {
+      const timeMode = appStates.time.timeMode === "date-range" ? "date-range" : "duration";
+      timeModeSelect.value = timeMode;
+      timeDurationSection.hidden = timeMode !== "duration";
+      timeDateSection.hidden = timeMode !== "date-range";
+    }
     titleElement.textContent = config.title;
     forwardLabel.textContent = modes[0].label;
     reverseLabel.textContent = modes[1].label;
@@ -1485,6 +1532,15 @@
     if (activeAppId !== "area") return;
     appStates.area.areaPair = areaPairSelect.value === "land" ? "land" : "square";
     update();
+  });
+
+  timeModeSelect.addEventListener("change", () => {
+    if (activeAppId !== "time") return;
+    const timeMode = timeModeSelect.value === "date-range" ? "date-range" : "duration";
+    appStates.time.timeMode = timeMode;
+    timeDurationSection.hidden = timeMode !== "duration";
+    timeDateSection.hidden = timeMode !== "date-range";
+    if (timeMode === "date-range") updateTimeDateRange();
   });
 
   // Touch-first devices are skipped: focusing the input there would open the on-screen keyboard over the dock.
