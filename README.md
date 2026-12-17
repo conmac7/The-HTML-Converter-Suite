@@ -19,6 +19,7 @@ The demo is served through GitHub Pages.
 - **Currency:** US dollars (USD) ↔ euros (EUR)
 - **Time:** milliseconds (ms), seconds (s), minutes (min), hours (h), days (d), months (mo), and years (yr).
 - The Time converter supports real-time, bidirectional conversion: entering a value in any unit automatically updates the other six units.
+- **Segmented duration input:** Enter durations using independently editable years, days, hours, minutes, and seconds fields (`YY:DD:HH:MM:SS`), with automatic synchronization across all seven duration units.
 - **Average Gregorian durations for the Time duration-unit converter:** 1 year = 365.2425 days; 1 month = 30.436875 days. These averages apply only to conversions between duration units.
 - **Date-range duration calculator:** Select a starting date and time and an ending date and time to calculate a calendar-based years/months/days breakdown, displayed alongside the total elapsed duration in days.
 - The date-range breakdown uses the entered local calendar dates and clock times, with actual month lengths and leap years. The separate total-days result uses the browser's local time zone and actual elapsed milliseconds divided by 24 hours, so it can be fractional when a range crosses a daylight-saving transition.
@@ -65,6 +66,10 @@ The application is a static HTML file and can be served by any static web server
 ├── README.md
 ├── converter-suite-app-icon.png
 ├── current-app-GUI.jpg                 # Earlier interface screenshot
+├── logo (2026Q4).png
+├── logo-for-converter-suite-96px.png
+├── logo-for-converter-suite.jpg
+├── logo-for-converter-suite.png
 ├── new-concept-app-gui.jpg             # Initial Dock concept
 ├── new-concept-app-gui1.jpg            # Menu Bar concept
 ├── osx-concept-bar.jpg                 # macOS Menu Bar reference
@@ -77,7 +82,7 @@ The application is a static HTML file and can be served by any static web server
     └── Screenshot 2026-12-15 125933.png
 ```
 
-The recommended current application file is [`releases/The-HTML-Converter-Suite.html`](releases/The-HTML-Converter-Suite.html). Previous release files are retained in the `releases/` directory.
+The recommended current application file is [`releases/The-HTML-Converter-Suite.html`](releases/The-HTML-Converter-Suite.html). Selected earlier standalone HTML versions are also retained in the `releases/` directory.
 
 The `current-app-GUI.jpg` image is an earlier interface screenshot and does not show the current Menu Bar design.
 
