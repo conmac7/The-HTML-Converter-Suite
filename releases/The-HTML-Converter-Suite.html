@@ -338,7 +338,7 @@
 
 
   /* Time converter: seven synchronized duration inputs and an independent date-range calculator. */
-  main[data-app="time"] { width: 100%; max-width: 96rem; }
+  main[data-app="time"] { width: 100%; max-width: 96rem; margin-bottom: 5.5rem; }
   main[data-app="time"] .area-pair-field,
   main[data-app="time"] .modes,
   main[data-app="time"] > .field,
@@ -536,6 +536,9 @@
     line-height: 1.35;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+  }
+  @media (max-width: 1200px) and (min-width: 901px) {
+    .time-formatted-header { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 900px) {
     .time-duration-results-layout { grid-template-columns: minmax(0, 1fr); }
