@@ -843,7 +843,7 @@
       title: "Area converter",
       inputName: "Area",
       placeholder: "e.g. 1200",
-      precision: 4,
+      significantDigits: 8,
       allowNegative: false,
       modes: [
         { label: "sq ft to m²", from: "sq ft", to: "m²", formula: "m² = sq ft × 0.09290304", convert: n => n * 0.09290304 },
@@ -858,7 +858,7 @@
       title: "Length converter",
       inputName: "Length",
       placeholder: "e.g. 10",
-      precision: 4,
+      significantDigits: 8,
       allowNegative: false,
       modes: [
         { label: "miles to km", from: "miles", to: "km", formula: "km = miles × 1.609344", convert: n => n * 1.609344 },
@@ -869,7 +869,7 @@
       title: "Mass converter",
       inputName: "Mass",
       placeholder: "e.g. 500",
-      precision: 4,
+      significantDigits: 8,
       allowNegative: false,
       modes: [
         { label: "grams to oz", from: "grams", to: "oz", formula: "oz = grams ÷ 28.349523125", convert: n => n / 28.349523125 },
@@ -1317,11 +1317,14 @@
 
   function formatterFor(appId) {
     if (!numberFormatters.has(appId)) {
-      const { precision, minimumFractionDigits = 0 } = apps[appId];
-      numberFormatters.set(appId, new Intl.NumberFormat(undefined, {
-        minimumFractionDigits,
-        maximumFractionDigits: precision
-      }));
+      const { precision, significantDigits, minimumFractionDigits = 0 } = apps[appId];
+      const formatOptions = { minimumFractionDigits };
+      if (significantDigits !== undefined) {
+        formatOptions.maximumSignificantDigits = significantDigits;
+      } else {
+        formatOptions.maximumFractionDigits = precision;
+      }
+      numberFormatters.set(appId, new Intl.NumberFormat(undefined, formatOptions));
     }
     return numberFormatters.get(appId);
   }
@@ -1643,10 +1646,11 @@
       return;
     }
 
-    // Intl.NumberFormat rounds correctly (including at half boundaries and for negatives);
-    // only values that would display as a negative zero are collapsed to 0.
-    const halfUnit = 0.5 / 10 ** config.precision;
-    const cleanResult = Math.abs(converted) < halfUnit ? 0 : converted;
+    // Significant-digit converters preserve small magnitudes; collapse only exact negative zero.
+    // Other converters retain their existing precision-based zero cleanup.
+    const cleanResult = config.significantDigits
+      ? (Object.is(converted, -0) ? 0 : converted)
+      : (Math.abs(converted) < 0.5 / 10 ** config.precision ? 0 : converted);
     const formatter = formatterFor(activeAppId);
     const formatted = formatter.format(cleanResult);
 
