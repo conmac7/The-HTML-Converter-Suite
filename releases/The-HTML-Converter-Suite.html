@@ -841,6 +841,7 @@
             <option value="hours-minutes-seconds">Hours:Minutes:Seconds (HH:MM:SS)</option>
             <option value="days-hours-minutes-seconds">Days:Hours:Minutes:Seconds (DD:HH:MM:SS)</option>
             <option value="years-days-hours-minutes-seconds">Years:Days:Hours:Minutes:Seconds (YY:DDD:HH:MM:SS)</option>
+            <option value="years-months-days-hours-minutes-seconds">Years:Months:Days:Hours:Minutes:Seconds (YY:MM:DD:HH:MM:SS)</option>
           </select>
         </div>
         <output class="time-formatted-value" id="time-formatted-value" aria-live="polite" aria-atomic="true">–</output>
@@ -1151,6 +1152,20 @@
       } else if (format === "days-hours-minutes-seconds") {
         const days = Math.floor(totalHours / 24);
         formatted = `${pad(days)}:${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      } else if (format === "years-months-days-hours-minutes-seconds") {
+        const secondsPerAverageYear = TIME_UNIT_MS.years / TIME_UNIT_MS.seconds;
+        const secondsPerAverageMonth = TIME_UNIT_MS.months / TIME_UNIT_MS.seconds;
+        const years = Math.floor(totalSeconds / secondsPerAverageYear);
+        const remainingAfterYears = totalSeconds - years * secondsPerAverageYear;
+        const months = Math.floor(remainingAfterYears / secondsPerAverageMonth);
+        const remainingAfterMonths = remainingAfterYears - months * secondsPerAverageMonth;
+        const days = Math.floor(remainingAfterMonths / (TIME_UNIT_MS.days / TIME_UNIT_MS.seconds));
+        const remainingDaySeconds = remainingAfterMonths - days * (TIME_UNIT_MS.days / TIME_UNIT_MS.seconds);
+        const formattedHours = Math.floor(remainingDaySeconds / 3600);
+        const formattedMinutes = Math.floor((remainingDaySeconds % 3600) / 60);
+        const formattedSeconds = remainingDaySeconds % 60;
+        formatted = `${pad(years)}:${pad(months)}:${pad(days)}:${pad(formattedHours)}:${pad(formattedMinutes)}:${pad(formattedSeconds)}`;
+        roundingNote = "Years and months use average Gregorian durations (365.2425 days per year; 30.436875 days per month). Rounded to the nearest second.";
       } else {
         const secondsPerAverageYear = TIME_UNIT_MS.years / TIME_UNIT_MS.seconds;
         const years = Math.floor(totalSeconds / secondsPerAverageYear);
