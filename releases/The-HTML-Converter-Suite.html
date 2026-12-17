@@ -998,6 +998,14 @@
     return utcDate.getTime() / TIME_DAY_MS;
   }
 
+  function calendarDateTimeNumber(date) {
+    // Represent local date/time fields on a neutral UTC timeline for calendar remainders.
+    const utcDate = new Date(0);
+    utcDate.setUTCHours(date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
+    utcDate.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+    return utcDate.getTime();
+  }
+
   function calculateCalendarTimeBreakdown(startDate, endDate) {
     const startMs = startDate.getTime();
     const endMs = endDate.getTime();
@@ -1033,7 +1041,13 @@
     }
     if (!Number.isFinite(dayCursor.getTime()) || dayCursor > endDate) return null;
 
-    const remainingMs = endMs - dayCursor.getTime();
+    const elapsedRemainingMs = endMs - dayCursor.getTime();
+    const calendarRemainingMs = calendarDateTimeNumber(endDate) - calendarDateTimeNumber(dayCursor);
+    const remainingMs = Number.isFinite(calendarRemainingMs)
+      && calendarRemainingMs >= 0
+      && calendarRemainingMs < TIME_DAY_MS
+      ? calendarRemainingMs
+      : elapsedRemainingMs;
     if (!Number.isFinite(remainingMs) || remainingMs < 0) return null;
 
     return {
