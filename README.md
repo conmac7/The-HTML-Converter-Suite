@@ -36,13 +36,16 @@ The demo is served through GitHub Pages.
 The currency converter retrieves the USD/EUR reference rate from the [Frankfurter API](https://frankfurter.dev/), using the European Central Bank (ECB) rate provider.
 
 - When an internet connection is available, the app can retrieve an updated rate.
-- The latest successfully retrieved rate is saved in the browser's `localStorage`.
-- When offline, the converter uses the latest rate saved in that browser profile.
-- If an online refresh fails, the previously saved rate is retained.
+- The latest successfully retrieved rate can be embedded directly in a downloaded copy of the standalone HTML file using **Save Rate for Offline Use**.
+- When offline, the converter uses the rate embedded in the HTML file. If no embedded rate is available, it can also import a rate saved by an earlier version in that browser's `localStorage`.
+- If an online refresh fails, the most recently available saved rate is retained.
+- When internet connectivity returns, the app automatically attempts to retrieve an updated rate.
 
-**First-use requirement:** The currency converter needs an internet connection at least once to obtain its first exchange rate. Offline currency conversion is then available using the saved rate. Exchange rates are reference rates, not guaranteed bank, card, or cash-exchange transaction rates.
+**Saving a portable offline copy:** Open the Currency converter while online and allow it to retrieve an exchange rate. Select **Save Rate for Offline Use** to download an updated HTML file containing that rate. Replace your existing application file with the downloaded copy. The embedded rate then travels with the HTML file when you transfer it between computers, servers, or browser profiles, and remains available offline without relying on browser storage.
 
-Saved rates are specific to the browser profile and application origin. Clearing that browser's site data, changing browser profiles, or opening the app under a different origin may mean the saved rate is unavailable there.
+**First-use requirement:** A fresh application file does not contain an exchange rate. It needs an internet connection at least once to retrieve the first rate before you can save a portable offline copy. A rate imported from an earlier version's `localStorage` can also be embedded in a downloaded copy. Exchange rates are reference rates, not guaranteed bank, card, or cash-exchange transaction rates.
+
+Rates embedded in the HTML file are not tied to a browser profile or application origin and do not expire automatically. Rates imported from earlier versions' `localStorage` remain specific to that browser profile until they are saved into an updated HTML file.
 
 ## Run locally
 
@@ -53,7 +56,7 @@ For more consistent browser storage behavior and access from other devices on yo
 
 ## Self-hosting
 
-The application is a static HTML file and can be served by any static web server. No backend service is required. All five non-currency converters, including the Time converter and its date-range calculator, work without an external service. Internet access is only needed to retrieve or refresh the currency reference rate; the saved rate supports offline currency conversions afterward.
+The application is a static HTML file and can be served by any static web server. No backend service is required. All five non-currency converters, including the Time converter and its date-range calculator, work without an external service. Internet access is only needed to retrieve or refresh the currency reference rate; an exchange rate embedded in the HTML file supports offline currency conversion. Use **Save Rate for Offline Use** to create an updated, portable copy containing the latest successfully retrieved rate.
 
 ## Repository structure
 
