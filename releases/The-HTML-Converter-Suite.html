@@ -1364,6 +1364,21 @@
     }
   }
 
+  function persistCurrencyRate() {
+    try {
+      localStorage.setItem(CURRENCY_STORAGE_KEY, JSON.stringify({
+        version: 1,
+        rate: currencyRate,
+        date: currencyRateDate,
+        savedAt: currencyRateRetrievedAt || new Date().toISOString()
+      }));
+      return true;
+    } catch (error) {
+      // Keep the freshly retrieved rate in memory even if browser storage is unavailable.
+      return false;
+    }
+  }
+
   restoreCurrencyRate();
 
   function formatterFor(appId) {
@@ -1576,7 +1591,9 @@
       currencyFetchedAt = Date.now();
       currencyRateNeedsSaving = true;
       currencyRateDownloadCreated = false;
-      currencyLoadError = "";
+      currencyLoadError = persistCurrencyRate()
+        ? ""
+        : "Rate updated for this session, but browser storage is unavailable; offline persistence could not be saved.";
     } catch (error) {
       if (requestId !== currencyRequestId) return;
       currencyLoadError = error.name === "AbortError"
