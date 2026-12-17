@@ -837,11 +837,14 @@
         <div class="time-formatted-header">
           <label id="time-formatted-heading" for="time-display-format">Formatted duration</label>
           <select id="time-display-format">
-            <option value="hours-minutes">Hours:Minutes (HH:MM)</option>
-            <option value="hours-minutes-seconds">Hours:Minutes:Seconds (HH:MM:SS)</option>
-            <option value="days-hours-minutes-seconds">Days:Hours:Minutes:Seconds (DD:HH:MM:SS)</option>
-            <option value="years-days-hours-minutes-seconds">Years:Days:Hours:Minutes:Seconds (YY:DDD:HH:MM:SS)</option>
-            <option value="months-days-hours-minutes-seconds">Months:Days:Hours:Minutes:Seconds (MM:DD:HH:MM:SS)</option>
+            <option value="seconds">Seconds</option>
+            <option value="minutes-seconds">Minutes:Seconds</option>
+            <option value="hours-minutes">Hours:Minutes</option>
+            <option value="hours-minutes-seconds">Hours:Minutes:Seconds</option>
+            <option value="days-hours-minutes-seconds">Days:Hours:Minutes:Seconds</option>
+            <option value="months-days">Months:Days</option>
+            <option value="months-days-hours-minutes-seconds">Months:Days:Hours:Minutes:Seconds</option>
+            <option value="years-months-days-hours-minutes-seconds">Years:Months:Days:Hours:Minutes:Seconds</option>
           </select>
         </div>
         <output class="time-formatted-value" id="time-formatted-value" aria-live="polite" aria-atomic="true">–</output>
@@ -1141,20 +1144,33 @@
         return;
       }
 
+      const secondsPerDay = TIME_DAY_MS / TIME_UNIT_MS.seconds;
+      const secondsPerAverageMonth = TIME_AVERAGE_MONTH_DAYS * secondsPerDay;
+      const secondsPerAverageYear = TIME_AVERAGE_YEAR_DAYS * secondsPerDay;
       const seconds = totalSeconds % 60;
       const totalMinutes = Math.floor(totalSeconds / 60);
       const minutes = totalMinutes % 60;
       const totalHours = Math.floor(totalMinutes / 60);
       const hours = totalHours % 24;
+      const totalDays = Math.floor(totalHours / 24);
 
-      if (format === "hours-minutes-seconds") {
+      if (format === "seconds") {
+        formatted = pad(totalSeconds);
+      } else if (format === "minutes-seconds") {
+        formatted = `${pad(totalMinutes)}:${pad(seconds)}`;
+      } else if (format === "hours-minutes-seconds") {
         formatted = `${pad(totalHours)}:${pad(minutes)}:${pad(seconds)}`;
       } else if (format === "days-hours-minutes-seconds") {
-        const days = Math.floor(totalHours / 24);
-        formatted = `${pad(days)}:${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        formatted = `${pad(totalDays)}:${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      } else if (format === "months-days") {
+        // Months are total elapsed average Gregorian months; round the remaining days.
+        const months = Math.floor(totalSeconds / secondsPerAverageMonth);
+        const remainingAfterMonths = totalSeconds - months * secondsPerAverageMonth;
+        const days = Math.round(remainingAfterMonths / secondsPerDay);
+        formatted = `${pad(months)}:${pad(days)}`;
+        roundingNote = "Months use the average Gregorian month (30.436875 days). Rounded to the nearest day.";
       } else if (format === "months-days-hours-minutes-seconds") {
-        const secondsPerDay = TIME_DAY_MS / TIME_UNIT_MS.seconds;
-        const secondsPerAverageMonth = TIME_AVERAGE_MONTH_DAYS * secondsPerDay;
+        // Do not roll total months into years in either month-first format.
         const months = Math.floor(totalSeconds / secondsPerAverageMonth);
         const remainingAfterMonths = totalSeconds - months * secondsPerAverageMonth;
         const days = Math.floor(remainingAfterMonths / secondsPerDay);
@@ -1164,17 +1180,24 @@
         const formattedSeconds = remainingDaySeconds % 60;
         formatted = `${pad(months)}:${pad(days)}:${pad(formattedHours)}:${pad(formattedMinutes)}:${pad(formattedSeconds)}`;
         roundingNote = "Months use the average Gregorian month (30.436875 days). Rounded to the nearest second.";
-      } else {
-        const secondsPerAverageYear = TIME_UNIT_MS.years / TIME_UNIT_MS.seconds;
+      } else if (format === "years-months-days-hours-minutes-seconds") {
+        // Split into average Gregorian years, then the remaining months and smaller units.
         const years = Math.floor(totalSeconds / secondsPerAverageYear);
-        const remainingSeconds = totalSeconds - years * secondsPerAverageYear;
-        const days = Math.floor(remainingSeconds / (TIME_UNIT_MS.days / TIME_UNIT_MS.seconds));
-        const remainingDaySeconds = remainingSeconds - days * (TIME_UNIT_MS.days / TIME_UNIT_MS.seconds);
-        const yearHours = Math.floor(remainingDaySeconds / 3600);
-        const yearMinutes = Math.floor((remainingDaySeconds % 3600) / 60);
-        const yearSeconds = remainingDaySeconds % 60;
-        formatted = `${pad(years)}:${String(days).padStart(3, "0")}:${pad(yearHours)}:${pad(yearMinutes)}:${pad(yearSeconds)}`;
-        roundingNote = "Years use the average Gregorian year (365.2425 days). Rounded to the nearest second.";
+        const remainingAfterYears = totalSeconds - years * secondsPerAverageYear;
+        const months = Math.floor(remainingAfterYears / secondsPerAverageMonth);
+        const remainingAfterMonths = remainingAfterYears - months * secondsPerAverageMonth;
+        const days = Math.floor(remainingAfterMonths / secondsPerDay);
+        const remainingDaySeconds = remainingAfterMonths - days * secondsPerDay;
+        const formattedHours = Math.floor(remainingDaySeconds / 3600);
+        const formattedMinutes = Math.floor((remainingDaySeconds % 3600) / 60);
+        const formattedSeconds = remainingDaySeconds % 60;
+        formatted = `${pad(years)}:${pad(months)}:${pad(days)}:${pad(formattedHours)}:${pad(formattedMinutes)}:${pad(formattedSeconds)}`;
+        roundingNote = "Years and months use average Gregorian durations (365.2425 days per year; 30.436875 days per month). Rounded to the nearest second.";
+      } else {
+        timeFormattedValue.textContent = "–";
+        timeFormattedNote.textContent = "Select a supported duration format.";
+        timeFormattedNote.classList.add("error");
+        return;
       }
 
       if (!roundingNote) roundingNote = "Rounded to the nearest second.";
