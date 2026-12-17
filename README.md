@@ -1,6 +1,6 @@
 # The HTML Converter Suite
 
-![The HTML Converter Suite](converter-suite-app-icon.png)
+![The HTML Converter Suite](jpg-png/converter-suite-app-icon.png)
 
 A lightweight, responsive, self-hosted collection of everyday converters built with plain HTML, CSS, and JavaScript. The suite brings six conversion tools together in one interface, with a compact, macOS-inspired floating Menu Bar for theme selection and an application Dock for switching between converters.
 
@@ -63,28 +63,22 @@ The application is a static HTML file and can be served by any static web server
 
 ```text
 .
+├── LICENSE
 ├── README.md
-├── converter-suite-app-icon.png
-├── current-app-GUI.jpg                 # Earlier interface screenshot
-├── logo (2026Q4).png
-├── logo-for-converter-suite-96px.png
-├── logo-for-converter-suite.jpg
-├── logo-for-converter-suite.png
-├── new-concept-app-gui.jpg             # Initial Dock concept
-├── new-concept-app-gui1.jpg            # Menu Bar concept
-├── osx-concept-bar.jpg                 # macOS Menu Bar reference
-├── releases/
-│   ├── The-HTML-Converter-Suite.html   # Current application
-│   ├── converter-suite-v2.html
-│   └── temperature-converter.ver.1.0.html
-└── vivaldi-theme-green-neon-terminal/
-    ├── Screenshot 2026-12-15 125922.png
-    └── Screenshot 2026-12-15 125933.png
+├── jpg-png/
+│   ├── app-screenshot.jpg
+│   ├── converter-suite-app-icon.png
+│   ├── logo-for-converter-suite-96px.png
+│   └── logo-for-converter-suite.png
+└── releases/
+    ├── The-HTML-Converter-Suite.html   # Current application
+    ├── converter-suite-v2.html
+    └── temperature-converter.ver.1.0.html
 ```
 
-The recommended current application file is [`releases/The-HTML-Converter-Suite.html`](releases/The-HTML-Converter-Suite.html). Selected earlier standalone HTML versions are also retained in the `releases/` directory.
+The repository's image assets are organized in the `jpg-png/` directory. The [application screenshot](jpg-png/app-screenshot.jpg) shows the Temperature converter in all three available themes.
 
-The `current-app-GUI.jpg` image is an earlier interface screenshot and does not show the current Menu Bar design.
+The recommended current application file is [`releases/The-HTML-Converter-Suite.html`](releases/The-HTML-Converter-Suite.html). Selected earlier standalone HTML versions are also retained in the `releases/` directory.
 
 ## Version history
 
