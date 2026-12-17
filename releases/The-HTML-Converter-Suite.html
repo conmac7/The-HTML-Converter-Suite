@@ -338,7 +338,7 @@
 
 
   /* Time converter: seven synchronized duration inputs and an independent date-range calculator. */
-  main[data-app="time"] { width: 100%; max-width: 48rem; }
+  main[data-app="time"] { width: 100%; max-width: 96rem; }
   main[data-app="time"] .area-pair-field,
   main[data-app="time"] .modes,
   main[data-app="time"] > .field,
@@ -396,6 +396,14 @@
     color: var(--muted);
     user-select: none;
   }
+  .time-duration-results-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .time-unit-column { min-width: 0; }
   .time-unit-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -437,7 +445,8 @@
   .time-format-note.error,
   .time-date-note.error { color: var(--warm); }
   .time-formatted-section {
-    margin-top: 1rem;
+    min-width: 0;
+    margin: 0;
     padding: 1rem;
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -527,6 +536,10 @@
     line-height: 1.35;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+  }
+  @media (max-width: 900px) {
+    .time-duration-results-layout { grid-template-columns: minmax(0, 1fr); }
+    .time-duration-section { padding-bottom: 5.5rem; }
   }
   @media (max-width: 560px) {
     main[data-app="time"] { padding: 1rem; }
@@ -811,51 +824,55 @@
     </div>
     <p class="time-format-note" id="time-format-note" role="status" aria-live="polite"></p>
 
-    <div class="time-unit-grid" aria-label="Duration unit conversions">
-      <div class="time-field">
-        <label for="time-milliseconds">Milliseconds</label>
-        <input id="time-milliseconds" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+    <div class="time-duration-results-layout">
+      <div class="time-unit-column">
+        <div class="time-unit-grid" aria-label="Duration unit conversions">
+          <div class="time-field">
+            <label for="time-milliseconds">Milliseconds</label>
+            <input id="time-milliseconds" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+          </div>
+          <div class="time-field">
+            <label for="time-days">Days</label>
+            <input id="time-days" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+          </div>
+          <div class="time-field">
+            <label for="time-seconds">Seconds</label>
+            <input id="time-seconds" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+          </div>
+          <div class="time-field">
+            <label for="time-months">Months</label>
+            <input id="time-months" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+          </div>
+          <div class="time-field">
+            <label for="time-minutes">Minutes</label>
+            <input id="time-minutes" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+          </div>
+          <div class="time-field">
+            <label for="time-years">Years</label>
+            <input id="time-years" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+          </div>
+          <div class="time-field">
+            <label for="time-hours">Hours</label>
+            <input id="time-hours" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+          </div>
+        </div>
+        <p class="time-unit-note" id="time-unit-note" role="status" aria-live="polite"></p>
       </div>
-      <div class="time-field">
-        <label for="time-days">Days</label>
-        <input id="time-days" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
-      </div>
-      <div class="time-field">
-        <label for="time-seconds">Seconds</label>
-        <input id="time-seconds" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
-      </div>
-      <div class="time-field">
-        <label for="time-months">Months</label>
-        <input id="time-months" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
-      </div>
-      <div class="time-field">
-        <label for="time-minutes">Minutes</label>
-        <input id="time-minutes" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
-      </div>
-      <div class="time-field">
-        <label for="time-years">Years</label>
-        <input id="time-years" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
-      </div>
-      <div class="time-field">
-        <label for="time-hours">Hours</label>
-        <input id="time-hours" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
-      </div>
-    </div>
-    <p class="time-unit-note" id="time-unit-note" role="status" aria-live="polite"></p>
 
-    <section class="time-formatted-section" aria-labelledby="time-formatted-heading">
-      <div class="time-formatted-header">
-        <label id="time-formatted-heading" for="time-display-format">Formatted duration</label>
-        <select id="time-display-format">
-          <option value="hours-minutes">Hours:Minutes (HH:MM)</option>
-          <option value="hours-minutes-seconds">Hours:Minutes:Seconds (HH:MM:SS)</option>
-          <option value="days-hours-minutes-seconds">Days:Hours:Minutes:Seconds (DD:HH:MM:SS)</option>
-          <option value="years-days-hours-minutes-seconds">Years:Days:Hours:Minutes:Seconds (YY:DDD:HH:MM:SS)</option>
-        </select>
-      </div>
-      <output class="time-formatted-value" id="time-formatted-value" aria-live="polite" aria-atomic="true">–</output>
-      <p class="time-formatted-note" id="time-formatted-note" role="status">Enter a duration to see its formatted value.</p>
-    </section>
+      <section class="time-formatted-section" aria-labelledby="time-formatted-heading">
+        <div class="time-formatted-header">
+          <label id="time-formatted-heading" for="time-display-format">Formatted duration</label>
+          <select id="time-display-format">
+            <option value="hours-minutes">Hours:Minutes (HH:MM)</option>
+            <option value="hours-minutes-seconds">Hours:Minutes:Seconds (HH:MM:SS)</option>
+            <option value="days-hours-minutes-seconds">Days:Hours:Minutes:Seconds (DD:HH:MM:SS)</option>
+            <option value="years-days-hours-minutes-seconds">Years:Days:Hours:Minutes:Seconds (YY:DDD:HH:MM:SS)</option>
+          </select>
+        </div>
+        <output class="time-formatted-value" id="time-formatted-value" aria-live="polite" aria-atomic="true">–</output>
+        <p class="time-formatted-note" id="time-formatted-note" role="status">Enter a duration to see its formatted value.</p>
+      </section>
+    </div>
     </div>
 
     <div class="time-date-section" id="time-date-section" hidden>
