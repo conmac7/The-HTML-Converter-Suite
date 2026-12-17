@@ -21,7 +21,7 @@ The demo is served through GitHub Pages.
 - The Time converter supports real-time, bidirectional conversion: entering a value in any unit automatically updates the other six units.
 - **Average Gregorian durations for the Time duration-unit converter:** 1 year = 365.2425 days; 1 month = 30.436875 days. These averages apply only to conversions between duration units.
 - **Date-range duration calculator:** Select a starting date and time and an ending date and time to calculate a calendar-based years/months/days breakdown, displayed alongside the total elapsed duration in days.
-- The date-range breakdown uses the browser's local calendar and time zone, respecting actual month lengths, leap years, and daylight-saving transitions. The separate total-days result is calculated from elapsed milliseconds divided by 24 hours, so it can be fractional when a range crosses a daylight-saving transition.
+- The date-range breakdown uses the entered local calendar dates and clock times, with actual month lengths and leap years. The separate total-days result uses the browser's local time zone and actual elapsed milliseconds divided by 24 hours, so it can be fractional when a range crosses a daylight-saving transition.
 - **macOS-inspired floating Menu Bar** with a dedicated Theme dropdown.
 - **Three selectable themes:** Green Neon Terminal, Dark, and Light.
 - Theme preferences are saved in the browser using `localStorage`.
