@@ -1481,7 +1481,7 @@
         if (!response.ok) throw new Error("Unable to retrieve the original application HTML source.");
 
         const sourceHtml = await response.text();
-        const rateBlockPattern = /(<script\\b(?=[^>]*\\bid=["']embedded-currency-rate["'])(?=[^>]*\\btype=["']application\\/json["'])[^>]*>)[\\s\\S]*?(<\\/script\\s*>)/gi;
+        const rateBlockPattern = /(<script\b(?=[^>]*\bid=["']embedded-currency-rate["'])(?=[^>]*\btype=["']application\/json["'])[^>]*>)[\s\S]*?(<\/script\s*>)/gi;
         const rateBlockMatches = [...sourceHtml.matchAll(rateBlockPattern)];
         if (rateBlockMatches.length !== 1) {
           throw new Error("The original HTML must contain exactly one embedded exchange-rate block.");
