@@ -1168,7 +1168,7 @@
       return;
     }
 
-    // Years and days may contain any number of digits; the clock fields are range-checked below.
+    // Every segment accepts any non-negative whole number; values are combined as elapsed duration.
     const components = rawValue.split(":");
     if (components.length !== 5 || components.some(component => !/^\d+$/.test(component))) {
       showFormatError("Enter five non-negative whole numbers as years:days:hours:minutes:seconds.");
@@ -1178,10 +1178,6 @@
     const [years, days, hours, minutes, seconds] = components.map(Number);
     if (![years, days, hours, minutes, seconds].every(Number.isFinite)) {
       showFormatError("That duration is too large to convert.");
-      return;
-    }
-    if (hours > 23 || minutes > 59 || seconds > 59) {
-      showFormatError("Hours must be 0–23, and minutes and seconds must be 0–59.");
       return;
     }
 
