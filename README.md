@@ -89,3 +89,9 @@ The `current-app-GUI.jpg` image is an earlier interface screenshot and does not 
 ## Version history
 
 See the repository's [GitHub Releases](https://github.com/conmac7/The-HTML-Converter-Suite/releases) for published versions and release notes.
+
+## License
+
+The original application source code and project documentation in this repository are licensed under the [MIT License](LICENSE).
+
+The MIT License does not cover image assets (including logos, screenshots, icons, and reference images) or other third-party materials unless a separate license or explicit notice says otherwise. Those materials remain subject to the rights of their respective owners.
