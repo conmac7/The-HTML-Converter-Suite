@@ -1153,14 +1153,15 @@
         const days = Math.floor(totalHours / 24);
         formatted = `${pad(days)}:${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
       } else if (format === "years-months-days-hours-minutes-seconds") {
-        const secondsPerAverageYear = TIME_UNIT_MS.years / TIME_UNIT_MS.seconds;
-        const secondsPerAverageMonth = TIME_UNIT_MS.months / TIME_UNIT_MS.seconds;
+        const secondsPerDay = TIME_DAY_MS / TIME_UNIT_MS.seconds;
+        const secondsPerAverageYear = TIME_AVERAGE_YEAR_DAYS * secondsPerDay;
+        const secondsPerAverageMonth = TIME_AVERAGE_MONTH_DAYS * secondsPerDay;
         const years = Math.floor(totalSeconds / secondsPerAverageYear);
         const remainingAfterYears = totalSeconds - years * secondsPerAverageYear;
         const months = Math.floor(remainingAfterYears / secondsPerAverageMonth);
         const remainingAfterMonths = remainingAfterYears - months * secondsPerAverageMonth;
-        const days = Math.floor(remainingAfterMonths / (TIME_UNIT_MS.days / TIME_UNIT_MS.seconds));
-        const remainingDaySeconds = remainingAfterMonths - days * (TIME_UNIT_MS.days / TIME_UNIT_MS.seconds);
+        const days = Math.floor(remainingAfterMonths / secondsPerDay);
+        const remainingDaySeconds = remainingAfterMonths - days * secondsPerDay;
         const formattedHours = Math.floor(remainingDaySeconds / 3600);
         const formattedMinutes = Math.floor((remainingDaySeconds % 3600) / 60);
         const formattedSeconds = remainingDaySeconds % 60;
