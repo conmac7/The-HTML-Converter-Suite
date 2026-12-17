@@ -1329,6 +1329,18 @@
     }
   }
 
+  function focusAppInput(appId) {
+    if (appId !== "time") {
+      input.focus();
+      return;
+    }
+
+    const timeFocusTarget = appStates.time.timeMode === "date-range"
+      ? timeStartInput
+      : timeSegmentInputs[0];
+    if (timeFocusTarget) timeFocusTarget.focus();
+  }
+
   async function ensureCurrencyRate(forceRefresh = false) {
     if (!forceRefresh && currencyRate && Date.now() - currencyFetchedAt < RATE_CACHE_MS) {
       update();
@@ -1757,7 +1769,7 @@
     button.addEventListener("click", () => {
       renderApp(button.dataset.app);
       // Let people type straight away after switching converters.
-      if (!finePointer || finePointer.matches) input.focus();
+      if (!finePointer || finePointer.matches) focusAppInput(button.dataset.app);
     });
   });
 
