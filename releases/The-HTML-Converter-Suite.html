@@ -967,52 +967,41 @@
   const timeDateFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 9 });
 
   function addCalendarMonths(date, months) {
-    const absoluteMonth = date.getFullYear() * 12 + date.getMonth() + months;
+    const absoluteMonth = date.getUTCFullYear() * 12 + date.getUTCMonth() + months;
     const targetYear = Math.floor(absoluteMonth / 12);
     const targetMonth = ((absoluteMonth % 12) + 12) % 12;
 
     // Clamp month-end dates (for example, January 31 + one month = February 28/29).
     const lastDayDate = new Date(0);
-    lastDayDate.setUTCHours(0, 0, 0, 0);
     lastDayDate.setUTCFullYear(targetYear, targetMonth + 1, 0);
-    const targetDay = Math.min(date.getDate(), lastDayDate.getUTCDate());
+    const targetDay = Math.min(date.getUTCDate(), lastDayDate.getUTCDate());
 
-    // Build the target in local time, preserving the original clock time.
+    // Calendar dates are represented on a neutral UTC timeline using the entered local fields.
     const result = new Date(0);
-    result.setHours(date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
-    result.setFullYear(targetYear, targetMonth, targetDay);
+    result.setUTCFullYear(targetYear, targetMonth, targetDay);
+    result.setUTCHours(date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds(), date.getUTCMilliseconds());
     return result;
   }
 
   function addCalendarDays(date, days) {
     const result = new Date(date.getTime());
-    result.setDate(result.getDate() + days);
+    result.setUTCDate(result.getUTCDate() + days);
     return result;
   }
 
   function calendarDayNumber(date) {
-    // Use UTC calendar dates to count days without DST changing the day count.
     const utcDate = new Date(0);
-    utcDate.setUTCHours(0, 0, 0, 0);
-    utcDate.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+    utcDate.setUTCFullYear(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
     return utcDate.getTime() / TIME_DAY_MS;
   }
 
-  function calendarDateTimeNumber(date) {
-    // Represent local date/time fields on a neutral UTC timeline for calendar remainders.
-    const utcDate = new Date(0);
-    utcDate.setUTCHours(date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
-    utcDate.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate());
-    return utcDate.getTime();
-  }
-
-  function calculateCalendarTimeBreakdown(startDate, endDate) {
+  function calculateCalendarTimeBreakdown(startDate, endDate, totalDays) {
     const startMs = startDate.getTime();
     const endMs = endDate.getTime();
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) return null;
 
     // Find the greatest whole number of calendar years that fits in the range.
-    let years = endDate.getFullYear() - startDate.getFullYear();
+    let years = endDate.getUTCFullYear() - startDate.getUTCFullYear();
     let cursor = addCalendarMonths(startDate, years * 12);
     if (!Number.isFinite(cursor.getTime())) return null;
     if (cursor > endDate) {
@@ -1021,8 +1010,8 @@
     }
 
     // From that anchor, find the greatest whole number of calendar months.
-    let months = (endDate.getFullYear() - cursor.getFullYear()) * 12
-      + endDate.getMonth() - cursor.getMonth();
+    let months = (endDate.getUTCFullYear() - cursor.getUTCFullYear()) * 12
+      + endDate.getUTCMonth() - cursor.getUTCMonth();
     let monthCursor = addCalendarMonths(cursor, months);
     if (!Number.isFinite(monthCursor.getTime())) return null;
     if (monthCursor > endDate) {
@@ -1031,7 +1020,7 @@
     }
     cursor = monthCursor;
 
-    // Count whole local calendar days, then retain any remaining time as a day fraction.
+    // Count whole calendar days, then retain any remaining clock time as a day fraction.
     let days = calendarDayNumber(endDate) - calendarDayNumber(cursor);
     let dayCursor = addCalendarDays(cursor, days);
     if (!Number.isFinite(dayCursor.getTime())) return null;
@@ -1041,23 +1030,16 @@
     }
     if (!Number.isFinite(dayCursor.getTime()) || dayCursor > endDate) return null;
 
-    const elapsedRemainingMs = endMs - dayCursor.getTime();
-    const calendarRemainingMs = calendarDateTimeNumber(endDate) - calendarDateTimeNumber(dayCursor);
-    const remainingMs = Number.isFinite(calendarRemainingMs)
-      && calendarRemainingMs >= 0
-      && calendarRemainingMs < TIME_DAY_MS
-      ? calendarRemainingMs
-      : elapsedRemainingMs;
+    const remainingMs = endMs - dayCursor.getTime();
     if (!Number.isFinite(remainingMs) || remainingMs < 0) return null;
 
     return {
-      totalDays: (endMs - startMs) / TIME_DAY_MS,
+      totalDays,
       years,
       months,
       days: days + remainingMs / TIME_DAY_MS
     };
   }
-
   function updateTimeUnitConversion(sourceUnit) {
     const sourceInput = timeUnitInputs[sourceUnit];
     if (!sourceInput) return;
@@ -1248,18 +1230,26 @@
 
     const startDate = new Date(startValue);
     const endDate = new Date(endValue);
+    // Keep the entered local date/time fields intact for calendar arithmetic.
+    const startCalendarDate = new Date(`${startValue}Z`);
+    const endCalendarDate = new Date(`${endValue}Z`);
     const startMs = startDate.getTime();
     const endMs = endDate.getTime();
-    if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs)
+      || !Number.isFinite(startCalendarDate.getTime()) || !Number.isFinite(endCalendarDate.getTime())) {
       showDateError("Enter valid start and end dates and times.");
       return;
     }
-    if (endMs < startMs) {
+    if (endMs < startMs || endCalendarDate < startCalendarDate) {
       showDateError("The end date and time must be after the start date and time.");
       return;
     }
 
-    const breakdown = calculateCalendarTimeBreakdown(startDate, endDate);
+    const breakdown = calculateCalendarTimeBreakdown(
+      startCalendarDate,
+      endCalendarDate,
+      (endMs - startMs) / TIME_DAY_MS
+    );
     if (!breakdown || !Number.isFinite(breakdown.totalDays)) {
       showDateError("The selected date range is too large to calculate.");
       return;
@@ -1272,7 +1262,7 @@
 
     timeTotalBreakdown.textContent = parts.join(", ");
     timeTotalDays.textContent = formatTimePart(breakdown.totalDays, "day", "days");
-    timeDateNote.textContent = "Calendar values use the browser's local time zone; total days shows actual elapsed 24-hour days.";
+    timeDateNote.textContent = "Calendar values use the entered local date/time; total days shows actual elapsed time.";
     timeDateNote.classList.remove("error");
   }
 
