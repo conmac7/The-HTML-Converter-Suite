@@ -1448,7 +1448,7 @@
     }
   }
 
-  function saveRateForOfflineUse() {
+  async function saveRateForOfflineUse() {
     if (
       !Number.isFinite(currencyRate) || currencyRate <= 0 ||
       !currencyRateDate || !currencyRateRetrievedAt ||
@@ -1464,12 +1464,37 @@
         date: currencyRateDate,
         retrievedAt: currencyRateRetrievedAt
       };
-      const documentCopy = document.documentElement.cloneNode(true);
-      const embeddedElement = documentCopy.querySelector("#embedded-currency-rate");
-      if (!embeddedElement) throw new Error("The embedded exchange-rate slot is missing.");
+      const rateJson = JSON.stringify(snapshot);
+      let html;
 
-      embeddedElement.textContent = JSON.stringify(snapshot);
-      const html = `<!doctype html>\n${documentCopy.outerHTML}`;
+      if (window.location.protocol === "file:") {
+        // A browser cannot fetch a local file's source; retain the existing DOM fallback.
+        const documentCopy = document.documentElement.cloneNode(true);
+        const embeddedElement = documentCopy.querySelector("#embedded-currency-rate");
+        if (!embeddedElement) throw new Error("The embedded exchange-rate slot is missing.");
+
+        embeddedElement.textContent = rateJson;
+        html = `<!doctype html>\n${documentCopy.outerHTML}`;
+      } else if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        // Fetch the original response body so runtime changes and injected DOM are not saved.
+        const response = await fetch(window.location.href, { cache: "no-store" });
+        if (!response.ok) throw new Error("Unable to retrieve the original application HTML source.");
+
+        const sourceHtml = await response.text();
+        const rateBlockPattern = /(<script\\b(?=[^>]*\\bid=["']embedded-currency-rate["'])(?=[^>]*\\btype=["']application\\/json["'])[^>]*>)[\\s\\S]*?(<\\/script\\s*>)/gi;
+        const rateBlockMatches = [...sourceHtml.matchAll(rateBlockPattern)];
+        if (rateBlockMatches.length !== 1) {
+          throw new Error("The original HTML must contain exactly one embedded exchange-rate block.");
+        }
+
+        html = sourceHtml.replace(
+          rateBlockPattern,
+          (_match, openingTag, closingTag) => `${openingTag}${rateJson}${closingTag}`
+        );
+      } else {
+        throw new Error("The application source can only be saved from an HTTP, HTTPS, or local file URL.");
+      }
+
       const blob = new Blob([html], { type: "text/html;charset=utf-8" });
       const downloadUrl = URL.createObjectURL(blob);
       const downloadLink = document.createElement("a");
