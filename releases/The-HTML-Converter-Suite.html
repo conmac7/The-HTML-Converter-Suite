@@ -984,6 +984,11 @@
 
     // Editing a numeric unit switches back to the existing unit-based input method.
     timeFormatInput.value = "";
+    timeSegmentsStarted = false;
+    timeSegmentInputs.forEach(element => {
+      element.value = "";
+      element.style.width = "2.2ch";
+    });
     timeFormatNote.textContent = "";
     timeFormatNote.classList.remove("error");
 
