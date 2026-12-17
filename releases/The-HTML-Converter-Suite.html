@@ -338,7 +338,8 @@
 
 
   /* Time converter: seven synchronized duration inputs and an independent date-range calculator. */
-  main[data-app="time"] { width: 100%; max-width: 96rem; margin-bottom: 5.5rem; }
+  main[data-app="time"] { width: 100%; max-width: 48rem; margin-bottom: 5.5rem; }
+  main[data-app="time"][data-time-mode="duration-format"] { max-width: 64rem; }
   main[data-app="time"] .area-pair-field,
   main[data-app="time"] .modes,
   main[data-app="time"] > .field,
@@ -396,14 +397,17 @@
     color: var(--muted);
     user-select: none;
   }
-  .time-duration-results-layout {
+  .time-duration-entry-layout { min-width: 0; }
+  .time-duration-input-column { min-width: 0; }
+  .time-unit-column { min-width: 0; margin-top: 1.25rem; }
+  .time-unit-column[hidden],
+  .time-formatted-section[hidden] { display: none !important; }
+  main[data-app="time"][data-time-mode="duration-format"] .time-duration-entry-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
     align-items: start;
     gap: 1.25rem;
-    margin-top: 1.25rem;
   }
-  .time-unit-column { min-width: 0; }
   .time-unit-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -537,12 +541,10 @@
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
-  @media (max-width: 1200px) and (min-width: 901px) {
-    .time-formatted-header { grid-template-columns: minmax(0, 1fr); }
-  }
   @media (max-width: 900px) {
-    .time-duration-results-layout { grid-template-columns: minmax(0, 1fr); }
-    .time-duration-section { padding-bottom: 5.5rem; }
+    main[data-app="time"][data-time-mode="duration-format"] .time-duration-entry-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   @media (max-width: 560px) {
     main[data-app="time"] { padding: 1rem; }
@@ -774,6 +776,7 @@
     <select id="time-mode">
       <option value="duration">Duration converter</option>
       <option value="date-range">Date-range calculator</option>
+      <option value="duration-format">Duration formatter</option>
     </select>
   </div>
 
@@ -810,59 +813,27 @@
 
   <section class="time-converter" aria-label="Time converter">
     <div class="time-duration-section" id="time-duration-section">
-    <div class="time-format-field time-field">
-      <span class="time-format-label" id="time-format-label">Duration (YY:DD:HH:MM:SS)</span>
-      <div class="time-segment-control" role="group" aria-labelledby="time-format-label" aria-describedby="time-format-note">
-        <input class="time-segment" data-time-segment="years" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YY" aria-label="Duration years">
-        <span class="time-segment-separator" aria-hidden="true">:</span>
-        <input class="time-segment" data-time-segment="days" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="DD" aria-label="Duration days">
-        <span class="time-segment-separator" aria-hidden="true">:</span>
-        <input class="time-segment" data-time-segment="hours" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="HH" aria-label="Duration hours">
-        <span class="time-segment-separator" aria-hidden="true">:</span>
-        <input class="time-segment" data-time-segment="minutes" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="MM" aria-label="Duration minutes">
-        <span class="time-segment-separator" aria-hidden="true">:</span>
-        <input class="time-segment" data-time-segment="seconds" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="SS" aria-label="Duration seconds">
-      </div>
-      <input id="time-format" type="hidden">
-    </div>
-    <p class="time-format-note" id="time-format-note" role="status" aria-live="polite"></p>
-
-    <div class="time-duration-results-layout">
-      <div class="time-unit-column">
-        <div class="time-unit-grid" aria-label="Duration unit conversions">
-          <div class="time-field">
-            <label for="time-milliseconds">Milliseconds</label>
-            <input id="time-milliseconds" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+    <div class="time-duration-entry-layout">
+      <div class="time-duration-input-column">
+        <div class="time-format-field time-field">
+          <span class="time-format-label" id="time-format-label">Duration (YY:DD:HH:MM:SS)</span>
+          <div class="time-segment-control" role="group" aria-labelledby="time-format-label" aria-describedby="time-format-note">
+            <input class="time-segment" data-time-segment="years" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YY" aria-label="Duration years">
+            <span class="time-segment-separator" aria-hidden="true">:</span>
+            <input class="time-segment" data-time-segment="days" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="DD" aria-label="Duration days">
+            <span class="time-segment-separator" aria-hidden="true">:</span>
+            <input class="time-segment" data-time-segment="hours" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="HH" aria-label="Duration hours">
+            <span class="time-segment-separator" aria-hidden="true">:</span>
+            <input class="time-segment" data-time-segment="minutes" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="MM" aria-label="Duration minutes">
+            <span class="time-segment-separator" aria-hidden="true">:</span>
+            <input class="time-segment" data-time-segment="seconds" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="SS" aria-label="Duration seconds">
           </div>
-          <div class="time-field">
-            <label for="time-days">Days</label>
-            <input id="time-days" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
-          </div>
-          <div class="time-field">
-            <label for="time-seconds">Seconds</label>
-            <input id="time-seconds" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
-          </div>
-          <div class="time-field">
-            <label for="time-months">Months</label>
-            <input id="time-months" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
-          </div>
-          <div class="time-field">
-            <label for="time-minutes">Minutes</label>
-            <input id="time-minutes" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
-          </div>
-          <div class="time-field">
-            <label for="time-years">Years</label>
-            <input id="time-years" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
-          </div>
-          <div class="time-field">
-            <label for="time-hours">Hours</label>
-            <input id="time-hours" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
-          </div>
+          <input id="time-format" type="hidden">
         </div>
-        <p class="time-unit-note" id="time-unit-note" role="status" aria-live="polite"></p>
+        <p class="time-format-note" id="time-format-note" role="status" aria-live="polite"></p>
       </div>
 
-      <section class="time-formatted-section" aria-labelledby="time-formatted-heading">
+      <section class="time-formatted-section" id="time-formatted-section" aria-labelledby="time-formatted-heading" hidden>
         <div class="time-formatted-header">
           <label id="time-formatted-heading" for="time-display-format">Formatted duration</label>
           <select id="time-display-format">
@@ -875,6 +846,40 @@
         <output class="time-formatted-value" id="time-formatted-value" aria-live="polite" aria-atomic="true">–</output>
         <p class="time-formatted-note" id="time-formatted-note" role="status">Enter a duration to see its formatted value.</p>
       </section>
+    </div>
+
+    <div class="time-unit-column" id="time-unit-column">
+      <div class="time-unit-grid" aria-label="Duration unit conversions">
+        <div class="time-field">
+          <label for="time-milliseconds">Milliseconds</label>
+          <input id="time-milliseconds" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+        </div>
+        <div class="time-field">
+          <label for="time-days">Days</label>
+          <input id="time-days" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+        </div>
+        <div class="time-field">
+          <label for="time-seconds">Seconds</label>
+          <input id="time-seconds" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+        </div>
+        <div class="time-field">
+          <label for="time-months">Months</label>
+          <input id="time-months" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+        </div>
+        <div class="time-field">
+          <label for="time-minutes">Minutes</label>
+          <input id="time-minutes" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+        </div>
+        <div class="time-field">
+          <label for="time-years">Years</label>
+          <input id="time-years" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+        </div>
+        <div class="time-field">
+          <label for="time-hours">Hours</label>
+          <input id="time-hours" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
+        </div>
+      </div>
+      <p class="time-unit-note" id="time-unit-note" role="status" aria-live="polite"></p>
     </div>
     </div>
 
@@ -1038,6 +1043,8 @@
   const timeModeSelect = document.getElementById("time-mode");
   const timeDurationSection = document.getElementById("time-duration-section");
   const timeDateSection = document.getElementById("time-date-section");
+  const timeUnitColumn = document.getElementById("time-unit-column");
+  const timeFormattedSection = document.getElementById("time-formatted-section");
   const dockButtons = [...document.querySelectorAll(".dock-item")];
   const currencySaveSection = document.getElementById("currency-save-section");
   const saveCurrencyRateButton = document.getElementById("save-currency-rate");
@@ -1756,6 +1763,24 @@
     }
   }
 
+  function setTimeModeVisibility(requestedMode) {
+    const validModes = ["duration", "date-range", "duration-format"];
+    const timeMode = validModes.includes(requestedMode) ? requestedMode : "duration";
+
+    appStates.time.timeMode = timeMode;
+    timeModeSelect.value = timeMode;
+    appElement.dataset.timeMode = timeMode;
+    timeDurationSection.hidden = timeMode === "date-range";
+    timeDateSection.hidden = timeMode !== "date-range";
+    timeUnitColumn.hidden = timeMode !== "duration";
+    timeFormattedSection.hidden = timeMode !== "duration-format";
+
+    // Numeric-unit entry clears the segmented input; do not show its previous result as if it matched.
+    if (timeMode === "duration-format" && timeFormatInput.value.trim() === "") {
+      clearFormattedDuration();
+    }
+  }
+
   function updateLabels() {
     const config = apps[activeAppId];
     const modes = modesFor(activeAppId);
@@ -1768,10 +1793,7 @@
     currencySaveSection.classList.toggle("is-visible", activeAppId === "currency");
     updateCurrencySaveControl();
     if (activeAppId === "time") {
-      const timeMode = appStates.time.timeMode === "date-range" ? "date-range" : "duration";
-      timeModeSelect.value = timeMode;
-      timeDurationSection.hidden = timeMode !== "duration";
-      timeDateSection.hidden = timeMode !== "date-range";
+      setTimeModeVisibility(appStates.time.timeMode);
     }
     titleElement.textContent = config.title;
     forwardLabel.textContent = modes[0].label;
@@ -2237,11 +2259,8 @@
 
   timeModeSelect.addEventListener("change", () => {
     if (activeAppId !== "time") return;
-    const timeMode = timeModeSelect.value === "date-range" ? "date-range" : "duration";
-    appStates.time.timeMode = timeMode;
-    timeDurationSection.hidden = timeMode !== "duration";
-    timeDateSection.hidden = timeMode !== "date-range";
-    if (timeMode === "date-range") updateTimeDateRange();
+    setTimeModeVisibility(timeModeSelect.value);
+    if (appStates.time.timeMode === "date-range") updateTimeDateRange();
   });
 
   // Touch-first devices are skipped: focusing the input there would open the on-screen keyboard over the dock.
