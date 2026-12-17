@@ -1387,6 +1387,8 @@
       const formatOptions = { minimumFractionDigits };
       if (significantDigits !== undefined) {
         formatOptions.maximumSignificantDigits = significantDigits;
+        formatOptions.maximumFractionDigits = 0;
+        formatOptions.roundingPriority = "morePrecision";
       } else {
         formatOptions.maximumFractionDigits = precision;
       }
