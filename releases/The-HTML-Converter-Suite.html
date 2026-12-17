@@ -436,6 +436,59 @@
   .time-unit-note.error,
   .time-format-note.error,
   .time-date-note.error { color: var(--warm); }
+  .time-formatted-section {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .time-formatted-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 0.75rem;
+  }
+  .time-formatted-header label {
+    display: block;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .time-formatted-header select {
+    width: 100%;
+    min-width: 0;
+    padding: 0.65rem 0.75rem;
+    font: inherit;
+    font-size: 0.92rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+  }
+  .time-formatted-header select:focus-visible {
+    outline: 3px solid var(--cold);
+    outline-offset: 3px;
+    border-color: var(--cold);
+  }
+  .time-formatted-value {
+    display: block;
+    margin-top: 0.85rem;
+    color: var(--ink);
+    font-size: clamp(1.55rem, 4vw, 2rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+    overflow-wrap: anywhere;
+  }
+  .time-formatted-note {
+    margin: 0.35rem 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .time-formatted-note.error { color: var(--warm); }
+  @media (max-width: 480px) {
+    .time-formatted-header { grid-template-columns: minmax(0, 1fr); }
+  }
   .time-date-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -789,6 +842,20 @@
       </div>
     </div>
     <p class="time-unit-note" id="time-unit-note" role="status" aria-live="polite"></p>
+
+    <section class="time-formatted-section" aria-labelledby="time-formatted-heading">
+      <div class="time-formatted-header">
+        <label id="time-formatted-heading" for="time-display-format">Formatted duration</label>
+        <select id="time-display-format">
+          <option value="hours-minutes">Hours:Minutes (HH:MM)</option>
+          <option value="hours-minutes-seconds">Hours:Minutes:Seconds (HH:MM:SS)</option>
+          <option value="days-hours-minutes-seconds">Days:Hours:Minutes:Seconds (DD:HH:MM:SS)</option>
+          <option value="years-days-hours-minutes-seconds">Years:Days:Hours:Minutes:Seconds (YY:DDD:HH:MM:SS)</option>
+        </select>
+      </div>
+      <output class="time-formatted-value" id="time-formatted-value" aria-live="polite" aria-atomic="true">–</output>
+      <p class="time-formatted-note" id="time-formatted-note" role="status">Enter a duration to see its formatted value.</p>
+    </section>
     </div>
 
     <div class="time-date-section" id="time-date-section" hidden>
@@ -972,6 +1039,9 @@
   const timeStartInput = document.getElementById("time-start");
   const timeEndInput = document.getElementById("time-end");
   const timeUnitNote = document.getElementById("time-unit-note");
+  const timeDisplayFormatSelect = document.getElementById("time-display-format");
+  const timeFormattedValue = document.getElementById("time-formatted-value");
+  const timeFormattedNote = document.getElementById("time-formatted-note");
   const timeDateNote = document.getElementById("time-date-note");
   const timeTotalBreakdown = document.getElementById("time-total-breakdown");
   const timeTotalDays = document.getElementById("time-total-days");
@@ -1000,6 +1070,85 @@
   };
   const timeValueFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 15 });
   const timeDateFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 9 });
+
+  let latestFormattedDurationMs = null;
+
+  function clearFormattedDuration() {
+    latestFormattedDurationMs = null;
+    timeFormattedValue.textContent = "–";
+    timeFormattedNote.textContent = "Enter a duration to see its formatted value.";
+    timeFormattedNote.classList.remove("error");
+  }
+
+  function renderFormattedDuration() {
+    if (!Number.isFinite(latestFormattedDurationMs) || latestFormattedDurationMs < 0) {
+      clearFormattedDuration();
+      return;
+    }
+
+    const format = timeDisplayFormatSelect.value;
+    const pad = value => String(value).padStart(2, "0");
+    let formatted = "";
+    let roundingNote = "";
+
+    if (format === "hours-minutes") {
+      const totalMinutes = Math.round(latestFormattedDurationMs / TIME_UNIT_MS.minutes);
+      if (!Number.isSafeInteger(totalMinutes)) {
+        timeFormattedValue.textContent = "–";
+        timeFormattedNote.textContent = "This duration is too large to format accurately at the selected precision.";
+        timeFormattedNote.classList.add("error");
+        return;
+      }
+
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      formatted = `${pad(hours)}:${pad(minutes)}`;
+      roundingNote = "Rounded to the nearest minute.";
+    } else {
+      const totalSeconds = Math.round(latestFormattedDurationMs / TIME_UNIT_MS.seconds);
+      if (!Number.isSafeInteger(totalSeconds)) {
+        timeFormattedValue.textContent = "–";
+        timeFormattedNote.textContent = "This duration is too large to format accurately at the selected precision.";
+        timeFormattedNote.classList.add("error");
+        return;
+      }
+
+      const seconds = totalSeconds % 60;
+      const totalMinutes = Math.floor(totalSeconds / 60);
+      const minutes = totalMinutes % 60;
+      const totalHours = Math.floor(totalMinutes / 60);
+      const hours = totalHours % 24;
+
+      if (format === "hours-minutes-seconds") {
+        formatted = `${pad(totalHours)}:${pad(minutes)}:${pad(seconds)}`;
+      } else if (format === "days-hours-minutes-seconds") {
+        const days = Math.floor(totalHours / 24);
+        formatted = `${pad(days)}:${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      } else {
+        const secondsPerAverageYear = TIME_UNIT_MS.years / TIME_UNIT_MS.seconds;
+        const years = Math.floor(totalSeconds / secondsPerAverageYear);
+        const remainingSeconds = totalSeconds - years * secondsPerAverageYear;
+        const days = Math.floor(remainingSeconds / (TIME_UNIT_MS.days / TIME_UNIT_MS.seconds));
+        const remainingDaySeconds = remainingSeconds - days * (TIME_UNIT_MS.days / TIME_UNIT_MS.seconds);
+        const yearHours = Math.floor(remainingDaySeconds / 3600);
+        const yearMinutes = Math.floor((remainingDaySeconds % 3600) / 60);
+        const yearSeconds = remainingDaySeconds % 60;
+        formatted = `${pad(years)}:${String(days).padStart(3, "0")}:${pad(yearHours)}:${pad(yearMinutes)}:${pad(yearSeconds)}`;
+        roundingNote = "Years use the average Gregorian year (365.2425 days). Rounded to the nearest second.";
+      }
+
+      if (!roundingNote) roundingNote = "Rounded to the nearest second.";
+    }
+
+    timeFormattedValue.textContent = formatted;
+    timeFormattedNote.textContent = roundingNote;
+    timeFormattedNote.classList.remove("error");
+  }
+
+  function setFormattedDuration(durationMs) {
+    latestFormattedDurationMs = durationMs;
+    renderFormattedDuration();
+  }
 
   function addCalendarMonths(date, months) {
     const absoluteMonth = date.getUTCFullYear() * 12 + date.getUTCMonth() + months;
@@ -1084,6 +1233,7 @@
     };
   }
   function updateTimeUnitConversion(sourceUnit) {
+    clearFormattedDuration();
     const sourceInput = timeUnitInputs[sourceUnit];
     if (!sourceInput) return;
 
@@ -1142,9 +1292,11 @@
 
     timeUnitNote.textContent = "";
     timeUnitNote.classList.remove("error");
+    setFormattedDuration(durationMs);
   }
 
   function updateTimeFormatConversion() {
+    clearFormattedDuration();
     const rawValue = timeFormatInput.value.trim();
     const clearUnitValues = () => {
       Object.values(timeUnitInputs).forEach(element => {
@@ -1210,6 +1362,7 @@
     timeFormatNote.classList.remove("error");
     timeUnitNote.textContent = "";
     timeUnitNote.classList.remove("error");
+    setFormattedDuration(durationMs);
   }
 
   function syncTimeSegments(editedIndex = -1, commit = false) {
@@ -2004,6 +2157,8 @@
   });
 
   syncThemeMenu();
+
+  timeDisplayFormatSelect.addEventListener("change", renderFormattedDuration);
 
   Object.keys(timeUnitInputs).forEach(unit => {
     timeUnitInputs[unit].addEventListener("input", () => updateTimeUnitConversion(unit));
