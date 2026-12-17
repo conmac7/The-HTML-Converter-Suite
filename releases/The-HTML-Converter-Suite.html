@@ -1055,7 +1055,7 @@
     }
     cursor = monthCursor;
 
-    // Count whole calendar days, then retain any remaining clock time as a day fraction.
+    // Count whole calendar days, then express the remaining clock time separately.
     let days = calendarDayNumber(endDate) - calendarDayNumber(cursor);
     let dayCursor = addCalendarDays(cursor, days);
     if (!Number.isFinite(dayCursor.getTime())) return null;
@@ -1066,13 +1066,21 @@
     if (!Number.isFinite(dayCursor.getTime()) || dayCursor > endDate) return null;
 
     const remainingMs = endMs - dayCursor.getTime();
-    if (!Number.isFinite(remainingMs) || remainingMs < 0) return null;
+    if (!Number.isFinite(remainingMs) || remainingMs < 0 || remainingMs >= TIME_DAY_MS) return null;
+
+    const hours = Math.floor(remainingMs / TIME_UNIT_MS.hours);
+    const afterHoursMs = remainingMs % TIME_UNIT_MS.hours;
+    const minutes = Math.floor(afterHoursMs / TIME_UNIT_MS.minutes);
+    const seconds = (afterHoursMs % TIME_UNIT_MS.minutes) / TIME_UNIT_MS.seconds;
 
     return {
       totalDays,
       years,
       months,
-      days: days + remainingMs / TIME_DAY_MS
+      days,
+      hours,
+      minutes,
+      seconds
     };
   }
   function updateTimeUnitConversion(sourceUnit) {
@@ -1245,6 +1253,53 @@
     return formatted + " " + (Math.abs(value - 1) < 1e-9 ? singular : plural);
   }
 
+  function parseLocalDateTime(value) {
+    const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.(\\d{1,3}))?)?$/.exec(value);
+    if (!match) return { error: "invalid" };
+
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const hour = Number(match[4]);
+    const minute = Number(match[5]);
+    const second = Number(match[6] || 0);
+    const millisecond = Number((match[7] || "").padEnd(3, "0"));
+
+    // Build a timezone-neutral date to reject impossible calendar values first.
+    const calendarDate = new Date(0);
+    calendarDate.setUTCFullYear(year, month - 1, day);
+    calendarDate.setUTCHours(hour, minute, second, millisecond);
+    if (
+      calendarDate.getUTCFullYear() !== year ||
+      calendarDate.getUTCMonth() !== month - 1 ||
+      calendarDate.getUTCDate() !== day ||
+      calendarDate.getUTCHours() !== hour ||
+      calendarDate.getUTCMinutes() !== minute ||
+      calendarDate.getUTCSeconds() !== second ||
+      calendarDate.getUTCMilliseconds() !== millisecond
+    ) {
+      return { error: "invalid" };
+    }
+
+    // Browsers normalize nonexistent local times across a DST gap.
+    // Compare the parsed local fields with the exact values the user entered.
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return { error: "invalid" };
+    if (
+      date.getFullYear() !== year ||
+      date.getMonth() !== month - 1 ||
+      date.getDate() !== day ||
+      date.getHours() !== hour ||
+      date.getMinutes() !== minute ||
+      date.getSeconds() !== second ||
+      date.getMilliseconds() !== millisecond
+    ) {
+      return { error: "dst-gap" };
+    }
+
+    return { date, calendarDate };
+  }
+
   function updateTimeDateRange() {
     const startValue = timeStartInput.value;
     const endValue = timeEndInput.value;
@@ -1263,18 +1318,30 @@
       return;
     }
 
-    const startDate = new Date(startValue);
-    const endDate = new Date(endValue);
-    // Keep the entered local date/time fields intact for calendar arithmetic.
-    const startCalendarDate = new Date(`${startValue}Z`);
-    const endCalendarDate = new Date(`${endValue}Z`);
-    const startMs = startDate.getTime();
-    const endMs = endDate.getTime();
-    if (!Number.isFinite(startMs) || !Number.isFinite(endMs)
-      || !Number.isFinite(startCalendarDate.getTime()) || !Number.isFinite(endCalendarDate.getTime())) {
-      showDateError("Enter valid start and end dates and times.");
+    const parsedStart = parseLocalDateTime(startValue);
+    if (parsedStart.error === "dst-gap") {
+      showDateError("The start date and time falls within a daylight-saving gap and does not exist in the local time zone. Choose a valid time.");
       return;
     }
+    if (parsedStart.error) {
+      showDateError("Enter a valid start date and time.");
+      return;
+    }
+
+    const parsedEnd = parseLocalDateTime(endValue);
+    if (parsedEnd.error === "dst-gap") {
+      showDateError("The end date and time falls within a daylight-saving gap and does not exist in the local time zone. Choose a valid time.");
+      return;
+    }
+    if (parsedEnd.error) {
+      showDateError("Enter a valid end date and time.");
+      return;
+    }
+
+    const { date: startDate, calendarDate: startCalendarDate } = parsedStart;
+    const { date: endDate, calendarDate: endCalendarDate } = parsedEnd;
+    const startMs = startDate.getTime();
+    const endMs = endDate.getTime();
     if (endMs < startMs || endCalendarDate < startCalendarDate) {
       showDateError("The end date and time must be after the start date and time.");
       return;
@@ -1293,11 +1360,15 @@
     const parts = [];
     if (breakdown.years > 0) parts.push(formatTimePart(breakdown.years, "year", "years"));
     if (breakdown.months > 0) parts.push(formatTimePart(breakdown.months, "month", "months"));
-    if (breakdown.days > 0 || parts.length === 0) parts.push(formatTimePart(breakdown.days, "day", "days"));
+    if (breakdown.days > 0) parts.push(formatTimePart(breakdown.days, "day", "days"));
+    if (breakdown.hours > 0) parts.push(formatTimePart(breakdown.hours, "hour", "hours"));
+    if (breakdown.minutes > 0) parts.push(formatTimePart(breakdown.minutes, "minute", "minutes"));
+    if (breakdown.seconds > 0) parts.push(formatTimePart(breakdown.seconds, "second", "seconds"));
+    if (parts.length === 0) parts.push(formatTimePart(0, "day", "days"));
 
     timeTotalBreakdown.textContent = parts.join(", ");
     timeTotalDays.textContent = formatTimePart(breakdown.totalDays, "day", "days");
-    timeDateNote.textContent = "Calendar values use the entered local date/time; total days shows actual elapsed time.";
+    timeDateNote.textContent = "Calendar values use the entered local date/time, with remaining clock time shown in hours, minutes and seconds; total days shows actual elapsed time.";
     timeDateNote.classList.remove("error");
   }
 
