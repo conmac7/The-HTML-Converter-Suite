@@ -26,7 +26,7 @@ The demo is served through GitHub Pages.
 - The two month-based formats display total elapsed average Gregorian months and do not roll them into years. The years-based format displays average Gregorian years followed by the remaining months, days, hours, minutes, and seconds.
 - **Duration formatter precision:** Results are rounded to the nearest minute in `Hours:Minutes`, to the nearest day in `Months:Days`, and to the nearest second in the other six formats.
 - **Average Gregorian durations:** 1 year = 365.2425 days; 1 month = 30.436875 days. These averages are used for conversions between duration units and for the month/year calculations in the Duration formatter. The date-range calculator instead uses actual calendar month lengths and leap years.
-- **Date-range duration calculator:** Select a starting date and time and an ending date and time to calculate a calendar-based years/months/days breakdown, displayed alongside the total elapsed duration in days.
+- **Date-range duration calculator:** Select a starting date and time and an ending date and time to calculate a calendar-based years/months/days/hours/minutes/seconds breakdown, displayed alongside the total elapsed duration in days.
 - The date-range breakdown uses the entered local calendar dates and clock times, with actual month lengths and leap years. The separate total-days result uses the browser's local time zone and actual elapsed milliseconds divided by 24 hours, so it can be fractional when a range crosses a daylight-saving transition.
 - **macOS-inspired floating Menu Bar** with a dedicated Theme dropdown.
 - **Three selectable themes:** Green Neon Terminal, Dark, and Light.
@@ -42,17 +42,17 @@ The demo is served through GitHub Pages.
 
 The currency converter retrieves the USD/EUR reference rate from the [Frankfurter API](https://frankfurter.dev/), using the European Central Bank (ECB) rate provider.
 
-- When an internet connection is available, the app can retrieve an updated rate.
+- When an internet connection is available, the app can retrieve an updated rate. Every successful online rate retrieval is also automatically saved to the browser's `localStorage`, including the rate, its date, and its retrieval timestamp.
 - The latest successfully retrieved rate can be embedded directly in a downloaded copy of the standalone HTML file using **Save Rate for Offline Use**.
-- When offline, the converter uses the rate embedded in the HTML file. If no embedded rate is available, it can also import a rate saved by an earlier version in that browser's `localStorage`.
+- When the app starts, it first uses a valid rate embedded in the HTML file. If no valid embedded rate is available, it falls back to a valid rate saved in the browser's `localStorage`. This browser-stored rate is specific to that browser profile and application origin.
 - If an online refresh fails, the most recently available saved rate is retained.
 - When internet connectivity returns, the app automatically attempts to retrieve an updated rate.
 
 **Saving a portable offline copy:** Open the Currency converter while online and allow it to retrieve an exchange rate. Select **Save Rate for Offline Use** to download an updated HTML file containing that rate. Replace your existing application file with the downloaded copy. The embedded rate then travels with the HTML file when you transfer it between computers, servers, or browser profiles, and remains available offline without relying on browser storage.
 
-**First-use requirement:** A fresh application file does not contain an exchange rate. It needs an internet connection at least once to retrieve the first rate before you can save a portable offline copy. A rate imported from an earlier version's `localStorage` can also be embedded in a downloaded copy. Exchange rates are reference rates, not guaranteed bank, card, or cash-exchange transaction rates.
+**First-use requirement:** A fresh application file does not contain an embedded exchange rate. It needs an internet connection at least once to retrieve the first rate, which is then automatically saved to the browser's `localStorage` and can be embedded in a portable offline copy. A previously saved browser rate can also be restored when no valid embedded rate is available. Exchange rates are reference rates, not guaranteed bank, card, or cash-exchange transaction rates.
 
-Rates embedded in the HTML file are not tied to a browser profile or application origin and do not expire automatically. Rates imported from earlier versions' `localStorage` remain specific to that browser profile until they are saved into an updated HTML file.
+Rates embedded in the HTML file are not tied to a browser profile or application origin and do not expire automatically. Rates saved in `localStorage` remain specific to the browser profile and application origin; they are not portable between computers or browser profiles unless you embed the rate in a downloaded HTML copy using **Save Rate for Offline Use**.
 
 ## Run locally
 
