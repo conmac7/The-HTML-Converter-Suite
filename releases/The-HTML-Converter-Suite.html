@@ -1598,6 +1598,7 @@
   let currencyRequestId = 0;
   let currencyRateNeedsSaving = false;
   let currencyRateDownloadCreated = false;
+  let currencyRateSaving = false;
 
   function isValidCurrencyRateSnapshot(saved) {
     if (
@@ -1733,22 +1734,26 @@
 
   function updateCurrencySaveControl() {
     const hasRate = Number.isFinite(currencyRate) && currencyRate > 0 && currencyRateDate && currencyRateRetrievedAt;
-    saveCurrencyRateButton.disabled = !hasRate || !currencyRateNeedsSaving;
+    saveCurrencyRateButton.disabled = currencyRateSaving || !hasRate || !currencyRateNeedsSaving;
 
     if (!hasRate) {
       currencySaveNote.textContent = currencyLoading
         ? "Retrieving an exchange rate…"
         : "Connect to the internet to retrieve an exchange rate before saving it for offline use.";
+    } else if (currencyRateSaving) {
+      currencySaveNote.textContent = "Preparing your offline HTML copy…";
     } else if (currencyRateNeedsSaving) {
       currencySaveNote.textContent = "Download an updated HTML copy containing this rate. Replace your existing HTML file with the downloaded copy to keep the rate available offline and when transferring servers.";
     } else if (currencyRateDownloadCreated) {
       currencySaveNote.textContent = "An updated HTML copy has been downloaded with this rate. Replace your existing application file with that copy to make the rate portable.";
     } else {
-      currencySaveNote.textContent = `This HTML file already contains an offline exchange rate dated ${currencyRateDate}. A newer rate can be saved after a successful online update.`;
+      currencySaveNote.textContent = "This HTML file already contains an offline exchange rate dated " + currencyRateDate + ". A newer rate can be saved after a successful online update.";
     }
   }
 
   async function saveRateForOfflineUse() {
+    if (currencyRateSaving) return;
+
     if (
       !Number.isFinite(currencyRate) || currencyRate <= 0 ||
       !currencyRateDate || !currencyRateRetrievedAt ||
@@ -1757,7 +1762,12 @@
       return;
     }
 
+    currencyRateSaving = true;
+    let saveError = "";
+
     try {
+      updateCurrencySaveControl();
+
       const snapshot = {
         version: 1,
         rate: currencyRate,
@@ -1774,7 +1784,7 @@
         if (!embeddedElement) throw new Error("The embedded exchange-rate slot is missing.");
 
         embeddedElement.textContent = rateJson;
-        html = `<!doctype html>\n${documentCopy.outerHTML}`;
+        html = "<!doctype html>\n" + documentCopy.outerHTML;
       } else if (window.location.protocol === "http:" || window.location.protocol === "https:") {
         // Fetch the original response body so runtime changes and injected DOM are not saved.
         const response = await fetch(window.location.href, { cache: "no-store" });
@@ -1789,7 +1799,7 @@
 
         html = sourceHtml.replace(
           rateBlockPattern,
-          (_match, openingTag, closingTag) => `${openingTag}${rateJson}${closingTag}`
+          (_match, openingTag, closingTag) => openingTag + rateJson + closingTag
         );
       } else {
         throw new Error("The application source can only be saved from an HTTP, HTTPS, or local file URL.");
@@ -1808,9 +1818,12 @@
 
       currencyRateNeedsSaving = false;
       currencyRateDownloadCreated = true;
-      updateCurrencySaveControl();
     } catch (error) {
-      currencySaveNote.textContent = "Unable to create the updated HTML copy. Your current exchange rate remains available in this session.";
+      saveError = "Unable to create the updated HTML copy. Your current exchange rate remains available in this session.";
+    } finally {
+      currencyRateSaving = false;
+      updateCurrencySaveControl();
+      if (saveError) currencySaveNote.textContent = saveError;
     }
   }
 
