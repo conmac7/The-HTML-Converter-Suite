@@ -586,6 +586,7 @@
   .dock-item {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     align-content: center;
     gap: 0.35rem;
@@ -693,7 +694,7 @@
     border: 0;
   }
 
-  @media (max-width: 440px) {
+  @media (max-width: 450px) {
     .dock {
       width: calc(100vw - 1rem);
       justify-content: space-between;
