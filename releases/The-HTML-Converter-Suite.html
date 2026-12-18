@@ -2240,6 +2240,7 @@
   }
 
   function openThemeMenu(focusIndex = null) {
+    closeAppAboutPopover();
     themeMenu.hidden = false;
     themeMenuTrigger.setAttribute("aria-expanded", "true");
     if (focusIndex !== null) focusThemeOption(focusIndex);
@@ -2270,6 +2271,7 @@
 
   appAboutTrigger.addEventListener("click", () => {
     const shouldOpen = appAboutPopover.hidden;
+    if (shouldOpen) closeThemeMenu();
     appAboutPopover.hidden = !shouldOpen;
     appAboutTrigger.setAttribute("aria-expanded", String(shouldOpen));
   });
@@ -2305,6 +2307,26 @@
         closeThemeMenu(true);
       }
     });
+  });
+
+  document.addEventListener("focusin", event => {
+    const target = event.target;
+
+    if (
+      !themeMenu.hidden &&
+      !themeMenu.contains(target) &&
+      !themeMenuTrigger.contains(target)
+    ) {
+      closeThemeMenu();
+    }
+
+    if (
+      !appAboutPopover.hidden &&
+      !appAboutPopover.contains(target) &&
+      !appAboutTrigger.contains(target)
+    ) {
+      closeAppAboutPopover();
+    }
   });
 
   document.addEventListener("pointerdown", event => {
