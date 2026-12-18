@@ -22,7 +22,10 @@ The demo is served through GitHub Pages.
 - **Time:** milliseconds (ms), seconds (s), minutes (min), hours (h), days (d), months (mo), and years (yr).
 - The Time converter supports real-time, bidirectional conversion: entering a value in any unit automatically updates the other six units.
 - **Segmented duration input:** Enter durations using independently editable years, days, hours, minutes, and seconds fields (`YY:DD:HH:MM:SS`), with automatic synchronization across all seven duration units.
-- **Average Gregorian durations for the Time duration-unit converter:** 1 year = 365.2425 days; 1 month = 30.436875 days. These averages apply only to conversions between duration units.
+- **Duration formatter:** Display a duration using any of eight selectable formats: `Seconds`, `Minutes:Seconds`, `Hours:Minutes`, `Hours:Minutes:Seconds`, `Days:Hours:Minutes:Seconds`, `Months:Days`, `Months:Days:Hours:Minutes:Seconds`, or `Years:Months:Days:Hours:Minutes:Seconds`.
+- The two month-based formats display total elapsed average Gregorian months and do not roll them into years. The years-based format displays average Gregorian years followed by the remaining months, days, hours, minutes, and seconds.
+- **Duration formatter precision:** Results are rounded to the nearest minute in `Hours:Minutes`, to the nearest day in `Months:Days`, and to the nearest second in the other six formats.
+- **Average Gregorian durations:** 1 year = 365.2425 days; 1 month = 30.436875 days. These averages are used for conversions between duration units and for the month/year calculations in the Duration formatter. The date-range calculator instead uses actual calendar month lengths and leap years.
 - **Date-range duration calculator:** Select a starting date and time and an ending date and time to calculate a calendar-based years/months/days breakdown, displayed alongside the total elapsed duration in days.
 - The date-range breakdown uses the entered local calendar dates and clock times, with actual month lengths and leap years. The separate total-days result uses the browser's local time zone and actual elapsed milliseconds divided by 24 hours, so it can be fractional when a range crosses a daylight-saving transition.
 - **macOS-inspired floating Menu Bar** with a dedicated Theme dropdown.
