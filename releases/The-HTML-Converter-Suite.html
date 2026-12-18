@@ -1749,7 +1749,7 @@
     } else if (currencyRateDownloadCreated) {
       currencySaveNote.textContent = "An updated HTML copy has been downloaded with this rate. Replace your existing application file with that copy to make the rate portable.";
     } else {
-      currencySaveNote.textContent = \`This HTML file already contains an offline exchange rate dated \${currencyRateDate}. A newer rate can be saved after a successful online update.\`;
+      currencySaveNote.textContent = "This HTML file already contains an offline exchange rate dated " + currencyRateDate + ". A newer rate can be saved after a successful online update.";
     }
   }
 
