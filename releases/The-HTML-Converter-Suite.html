@@ -1822,6 +1822,17 @@
           throw new Error("Select the currently opened The HTML Converter Suite HTML file.");
         }
 
+        const versionPattern = /\bconst\s+APP_VERSION\s*=\s*["']([^"']+)["']\s*;/g;
+        const versionMatches = [...sourceHtml.matchAll(versionPattern)];
+        if (versionMatches.length !== 1) {
+          throw new Error("The selected application HTML must contain exactly one APP_VERSION declaration.");
+        }
+
+        const selectedVersion = versionMatches[0][1];
+        if (selectedVersion !== APP_VERSION) {
+          throw new Error(`Version mismatch. The selected HTML file is ${selectedVersion}, but the currently running application is ${APP_VERSION}. Select a matching application file.`);
+        }
+
         const rateBlockPattern = /(<script\b(?=[^>]*\bid=["']embedded-currency-rate["'])(?=[^>]*\btype=["']application\/json["'])[^>]*>)[\s\S]*?(<\/script\s*>)/gi;
         const rateBlockMatches = [...sourceHtml.matchAll(rateBlockPattern)];
         if (rateBlockMatches.length !== 1) {
@@ -1866,8 +1877,12 @@
       currencyRateNeedsSaving = false;
       currencyRateDownloadCreated = true;
     } catch (error) {
-      saveError = error?.message === "Select the currently opened The HTML Converter Suite HTML file." ||
-        error?.message === "The selected application HTML must contain exactly one embedded exchange-rate block."
+      const isSelectionValidationError =
+        error?.message === "Select the currently opened The HTML Converter Suite HTML file." ||
+        error?.message === "The selected application HTML must contain exactly one APP_VERSION declaration." ||
+        error?.message === "The selected application HTML must contain exactly one embedded exchange-rate block." ||
+        error?.message?.startsWith("Version mismatch.");
+      saveError = isSelectionValidationError
         ? error.message
         : "Unable to create the updated HTML copy. Your current exchange rate remains available in this session.";
     } finally {
