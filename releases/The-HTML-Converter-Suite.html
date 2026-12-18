@@ -1822,7 +1822,7 @@
           throw new Error("Select the currently opened The HTML Converter Suite HTML file.");
         }
 
-        const versionPattern = /\bconst\s+APP_VERSION\s*=\s*["']([^"']+)["']\s*;/g;
+        const versionPattern = /^[ \t]*const\s+APP_VERSION\s*=\s*["']([^"']+)["'];[ \t]*$/gm;
         const versionMatches = [...sourceHtml.matchAll(versionPattern)];
         if (versionMatches.length !== 1) {
           throw new Error("The selected application HTML must contain exactly one APP_VERSION declaration.");
