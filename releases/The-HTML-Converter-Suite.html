@@ -1585,8 +1585,8 @@
   }
 
 
-  // Keep a short-lived in-memory cache for app switching. The portable offline snapshot
-  // is embedded in the HTML file itself; localStorage is read only for legacy migration.
+  // Keep a short-lived in-memory cache for app switching. At startup, compare valid
+  // embedded and browser-stored snapshots; prefer the newest, with embedded winning ties.
   const RATE_CACHE_MS = 30 * 60 * 1000;
   const CURRENCY_STORAGE_KEY = "converterSuite.currencyRate.v1";
   let currencyRate = null;
