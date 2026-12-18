@@ -1741,13 +1741,15 @@
         ? "Retrieving an exchange rate…"
         : "Connect to the internet to retrieve an exchange rate before saving it for offline use.";
     } else if (currencyRateSaving) {
-      currencySaveNote.textContent = "Preparing your offline HTML copy…";
+      currencySaveNote.textContent = window.location.protocol === "file:"
+        ? "Select the currently opened HTML file to create the updated offline copy."
+        : "Preparing your offline HTML copy…";
     } else if (currencyRateNeedsSaving) {
       currencySaveNote.textContent = "Download an updated HTML copy containing this rate. Replace your existing HTML file with the downloaded copy to keep the rate available offline and when transferring servers.";
     } else if (currencyRateDownloadCreated) {
       currencySaveNote.textContent = "An updated HTML copy has been downloaded with this rate. Replace your existing application file with that copy to make the rate portable.";
     } else {
-      currencySaveNote.textContent = "This HTML file already contains an offline exchange rate dated " + currencyRateDate + ". A newer rate can be saved after a successful online update.";
+      currencySaveNote.textContent = \`This HTML file already contains an offline exchange rate dated \${currencyRateDate}. A newer rate can be saved after a successful online update.\`;
     }
   }
 
@@ -1778,13 +1780,58 @@
       let html;
 
       if (window.location.protocol === "file:") {
-        // A browser cannot fetch a local file's source; retain the existing DOM fallback.
-        const documentCopy = document.documentElement.cloneNode(true);
-        const embeddedElement = documentCopy.querySelector("#embedded-currency-rate");
-        if (!embeddedElement) throw new Error("The embedded exchange-rate slot is missing.");
+        // Ask the user to select the original file so runtime DOM changes are never saved.
+        const fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.accept = ".html,.htm,text/html";
+        fileInput.style.display = "none";
 
-        embeddedElement.textContent = rateJson;
-        html = "<!doctype html>\n" + documentCopy.outerHTML;
+        const selectedFile = await new Promise((resolve, reject) => {
+          let settled = false;
+          const finish = file => {
+            if (settled) return;
+            settled = true;
+            fileInput.remove();
+            resolve(file);
+          };
+
+          fileInput.addEventListener("change", () => {
+            finish(fileInput.files?.[0] || null);
+          }, { once: true });
+          fileInput.addEventListener("cancel", () => finish(null), { once: true });
+
+          document.body.appendChild(fileInput);
+          try {
+            // This click occurs directly within the original button activation.
+            fileInput.click();
+          } catch (error) {
+            fileInput.remove();
+            reject(error);
+          }
+        });
+
+        if (!selectedFile) return;
+        if (!/\.html?$/i.test(selectedFile.name || "")) {
+          throw new Error("Select the currently opened The HTML Converter Suite HTML file.");
+        }
+
+        const sourceHtml = await selectedFile.text();
+        const hasApplicationTitle = /<title\b[^>]*>\s*The HTML Converter Suite\s*<\/title>/i.test(sourceHtml);
+        const hasApplicationName = /<meta\b(?=[^>]*\bname=["']application-name["'])(?=[^>]*\bcontent=["']The HTML Converter Suite["'])[^>]*>/i.test(sourceHtml);
+        if (!hasApplicationTitle || !hasApplicationName) {
+          throw new Error("Select the currently opened The HTML Converter Suite HTML file.");
+        }
+
+        const rateBlockPattern = /(<script\b(?=[^>]*\bid=["']embedded-currency-rate["'])(?=[^>]*\btype=["']application\/json["'])[^>]*>)[\s\S]*?(<\/script\s*>)/gi;
+        const rateBlockMatches = [...sourceHtml.matchAll(rateBlockPattern)];
+        if (rateBlockMatches.length !== 1) {
+          throw new Error("The selected application HTML must contain exactly one embedded exchange-rate block.");
+        }
+
+        html = sourceHtml.replace(
+          rateBlockPattern,
+          (_match, openingTag, closingTag) => openingTag + rateJson + closingTag
+        );
       } else if (window.location.protocol === "http:" || window.location.protocol === "https:") {
         // Fetch the original response body so runtime changes and injected DOM are not saved.
         const response = await fetch(window.location.href, { cache: "no-store" });
@@ -1819,14 +1866,16 @@
       currencyRateNeedsSaving = false;
       currencyRateDownloadCreated = true;
     } catch (error) {
-      saveError = "Unable to create the updated HTML copy. Your current exchange rate remains available in this session.";
+      saveError = error?.message === "Select the currently opened The HTML Converter Suite HTML file." ||
+        error?.message === "The selected application HTML must contain exactly one embedded exchange-rate block."
+        ? error.message
+        : "Unable to create the updated HTML copy. Your current exchange rate remains available in this session.";
     } finally {
       currencyRateSaving = false;
       updateCurrencySaveControl();
       if (saveError) currencySaveNote.textContent = saveError;
     }
   }
-
   function setTimeModeVisibility(requestedMode) {
     const validModes = ["duration", "date-range", "duration-format"];
     const timeMode = validModes.includes(requestedMode) ? requestedMode : "duration";
