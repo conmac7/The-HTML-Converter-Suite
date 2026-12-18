@@ -1612,28 +1612,43 @@
   }
 
   function restoreCurrencyRate() {
-    let saved = null;
-    let loadedFromEmbeddedHtml = false;
+    let embedded = null;
+    let browserSaved = null;
 
     try {
       const embeddedElement = document.getElementById("embedded-currency-rate");
-      const embedded = JSON.parse(embeddedElement?.textContent || "null");
-      if (isValidCurrencyRateSnapshot(embedded)) {
-        saved = embedded;
-        loadedFromEmbeddedHtml = true;
-      }
+      const candidate = JSON.parse(embeddedElement?.textContent || "null");
+      if (isValidCurrencyRateSnapshot(candidate)) embedded = candidate;
     } catch (error) {
       // An absent or malformed embedded snapshot must not prevent online retrieval.
     }
 
-    if (!saved) {
-      try {
-        // One-time compatibility fallback for rates saved by earlier releases.
-        const legacy = JSON.parse(localStorage.getItem(CURRENCY_STORAGE_KEY) || "null");
-        if (isValidCurrencyRateSnapshot(legacy)) saved = legacy;
-      } catch (error) {
-        // Browser storage may be unavailable; online retrieval can still work.
+    try {
+      const candidate = JSON.parse(localStorage.getItem(CURRENCY_STORAGE_KEY) || "null");
+      if (isValidCurrencyRateSnapshot(candidate)) browserSaved = candidate;
+    } catch (error) {
+      // Browser storage may be unavailable; an embedded or online rate can still work.
+    }
+
+    let saved = null;
+    let loadedFromEmbeddedHtml = false;
+
+    if (embedded && browserSaved) {
+      const embeddedRetrievedAt = Date.parse(embedded.retrievedAt || embedded.savedAt);
+      const browserRetrievedAt = Date.parse(browserSaved.retrievedAt || browserSaved.savedAt);
+
+      // Prefer the most recently retrieved valid snapshot. On an exact tie, keep the embedded copy.
+      if (browserRetrievedAt > embeddedRetrievedAt) {
+        saved = browserSaved;
+      } else {
+        saved = embedded;
+        loadedFromEmbeddedHtml = true;
       }
+    } else if (embedded) {
+      saved = embedded;
+      loadedFromEmbeddedHtml = true;
+    } else if (browserSaved) {
+      saved = browserSaved;
     }
 
     if (saved) {
