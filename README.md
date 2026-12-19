@@ -22,7 +22,7 @@ The demo is served through GitHub Pages.
 - **Time:** milliseconds (ms), seconds (s), minutes (min), hours (h), days (d), weeks (wk), months (mo), and years (yr).
 - The Time converter supports real-time, bidirectional conversion across all eight units: entering a value in any unit automatically updates the other seven units.
 - **Segmented duration input:** Enter durations using seven independently editable fields for years, months, weeks, days, hours, minutes, and seconds (`YY:MO:WK:DD:HH:MM:SS`). The fields synchronize with the Time converter, and duration components accept non-negative whole numbers without clock-style limits.
-- **Duration formatter:** Display an elapsed duration using any of thirty selectable output formats, covering Years, Months, Weeks, Days, Hours, Minutes, and Seconds. Eight Quick Format cards provide one-click access to common formats, while the **More formats** dropdown provides the remaining choices.
+- **Duration formatter:** Display an elapsed duration using any of thirty-two selectable output formats, covering Years, Months, Weeks, Days, Hours, Minutes, and Seconds. Eight Quick Format cards provide one-click access to common formats, while the **More formats** dropdown provides the remaining 24 formats.
 - Month-based formats display total elapsed average Gregorian months without rolling them into years. Year-based formats display average Gregorian years followed by the selected remaining units, which can include months, weeks, days, hours, minutes, and seconds.
 - **Duration formatter precision:** Results are rounded according to the smallest unit displayed in the selected format. Integer-based decomposition and rounding carry handling keep the resulting components consistent.
 - **Average Gregorian durations:** 1 year = 365.2425 days; 1 month = 30.436875 days; 1 week = 7 days. The year and month averages are used for duration-unit conversions and the Duration Formatter's month/year calculations. The date-range calculator instead uses actual calendar month lengths and leap years.
@@ -30,7 +30,7 @@ The demo is served through GitHub Pages.
 - The date-range breakdown uses the entered local calendar dates and clock times, with actual month lengths and leap years. Remaining whole calendar days are divided into complete seven-day weeks and leftover days. The seven aggregate totals are calculated independently from actual elapsed milliseconds; total days can therefore be fractional when a range crosses a daylight-saving transition.
 - **macOS-inspired floating Menu Bar** with a dedicated Theme dropdown.
 - **Three selectable themes:** Green Neon Terminal, Dark, and Light.
-- Theme preferences are saved in the browser using `localStorage`.
+- Theme preferences are saved in the browser's `localStorage` when browser storage is available.
 - **macOS-inspired application Dock** for switching between the six converters.
 - Responsive layout for desktop, tablet, and mobile screens.
 - Input validation and automatic conversion as you type.
@@ -42,7 +42,7 @@ The demo is served through GitHub Pages.
 
 The currency converter retrieves the USD/EUR reference rate from the [Frankfurter API](https://frankfurter.dev/), using the European Central Bank (ECB) rate provider.
 
-- When an internet connection is available, the app can retrieve an updated rate. Every successful online rate retrieval is also automatically saved to the browser's `localStorage`, including the rate, its date, and its retrieval timestamp.
+- When an internet connection is available, the app can retrieve an updated rate. Each successfully retrieved online rate is automatically saved to the browser's `localStorage` when browser storage is available, including the rate, its date, and its retrieval timestamp.
 - The latest successfully retrieved rate can be embedded directly in a downloaded copy of the standalone HTML file using **Save Rate for Offline Use**.
 - When the app starts, it checks both the embedded HTML snapshot and any valid snapshot saved in the browser's `localStorage`. If both are valid, it uses the one with the newer retrieval timestamp (`retrievedAt`, falling back to `savedAt`); if their timestamps are identical, the embedded snapshot takes priority. If only one valid snapshot is available, it uses that one. Browser-stored snapshots are specific to that browser profile and application origin.
 - If an online refresh fails, the most recently available saved rate is retained.
@@ -73,6 +73,7 @@ The application is a static HTML file and can be served by any static web server
 ├── README.md
 ├── jpg-png/
 │   ├── app-screenshot.jpg
+│   ├── arrow-duration-formatter.png
 │   ├── converter-suite-app-icon.png
 │   ├── logo-for-converter-suite-96px.png
 │   └── logo-for-converter-suite.png
