@@ -2,7 +2,7 @@
 
 ![The HTML Converter Suite](jpg-png/converter-suite-app-icon.png)
 
-A lightweight, responsive, self-hosted collection of six everyday converters in a single HTML file, built with plain HTML, CSS, and JavaScript. The suite brings them together in one interface, with a compact, macOS-inspired floating Menu Bar for theme selection and an application Dock for switching between converters.
+A lightweight, responsive, self-hosted collection of six everyday unit converters in a single HTML file, built with plain HTML, CSS, and JavaScript. The suite brings them together in one interface, with a compact, macOS-inspired floating Menu Bar for theme selection and an application Dock for switching between converters.
 
 ![Application screenshot showing the Green Neon Terminal, Dark, and Light themes](jpg-png/app-screenshot.jpg)
 
