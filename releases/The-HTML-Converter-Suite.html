@@ -413,8 +413,6 @@
     color: var(--muted);
     opacity: 1;
   }
-  .time-segment-control .time-segment[data-time-segment="months"] { min-width: 6ch; }
-  .time-segment-control .time-segment[data-time-segment="weeks"] { min-width: 5ch; }
   @media (max-width: 420px) {
     .time-segment-control { gap: 0.05rem; padding: 0.45rem 0.55rem; }
     .time-segment-control .time-segment { font-size: 0.9rem; }
@@ -853,9 +851,9 @@
           <div class="time-segment-control" role="group" aria-labelledby="time-format-label" aria-describedby="time-format-note">
             <input class="time-segment" data-time-segment="years" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YY" aria-label="Duration years">
             <span class="time-segment-separator" aria-hidden="true">:</span>
-            <input class="time-segment" data-time-segment="months" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="months" aria-label="Duration months">
+            <input class="time-segment" data-time-segment="months" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="MO" aria-label="Duration months">
             <span class="time-segment-separator" aria-hidden="true">:</span>
-            <input class="time-segment" data-time-segment="weeks" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="weeks" aria-label="Duration weeks">
+            <input class="time-segment" data-time-segment="weeks" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="WK" aria-label="Duration weeks">
             <span class="time-segment-separator" aria-hidden="true">:</span>
             <input class="time-segment" data-time-segment="days" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="DD" aria-label="Duration days">
             <span class="time-segment-separator" aria-hidden="true">:</span>
@@ -1495,9 +1493,7 @@
 
     // Let every segment expand naturally, while keeping the Months and Weeks placeholders readable.
     timeSegmentInputs.forEach(element => {
-      const minimumWidth = element.dataset.timeSegment === "months" ? 6
-        : element.dataset.timeSegment === "weeks" ? 5
-        : 2;
+      const minimumWidth = 2;
       element.style.width = `${Math.min(8, Math.max(minimumWidth, element.value.length))}ch`;
     });
 
