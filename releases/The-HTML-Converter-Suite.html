@@ -160,6 +160,22 @@
     font-size: 0.82rem;
     white-space: nowrap;
   }
+  .app-about-repository {
+    display: inline-block;
+    margin-top: 0.4rem;
+    color: var(--cold);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-underline-offset: 0.15em;
+    white-space: nowrap;
+  }
+  .app-about-repository:hover { text-decoration: underline; }
+  .app-about-repository:focus-visible {
+    outline: 2px solid var(--cold);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
   .menu-group {
     position: relative;
     display: flex;
@@ -743,6 +759,12 @@
     <div class="app-about-popover" id="app-about-popover" role="group" aria-labelledby="app-about-title" hidden>
       <strong class="app-about-title" id="app-about-title">The HTML Converter Suite</strong>
       <p class="app-about-version">Current Version: <span id="app-about-version"></span></p>
+      <a
+        class="app-about-repository"
+        href="https://github.com/conmac7/The-HTML-Converter-Suite"
+        target="_blank"
+        rel="noopener noreferrer"
+      >GitHub Repository ↗</a>
     </div>
   </div>
   <div class="menu-group">
@@ -953,7 +975,7 @@
 <script>
   "use strict";
 
-  const APP_VERSION = "v3.1.6";
+  const APP_VERSION = "v3.1.7";
 
   const apps = {
     temperature: {
