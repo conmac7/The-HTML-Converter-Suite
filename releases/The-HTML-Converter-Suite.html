@@ -479,51 +479,27 @@
     border: 1px solid var(--line);
     border-radius: 10px;
   }
-  .time-format-card-heading {
-    margin: 0 0 0.65rem;
-    color: var(--muted);
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-  .time-format-card-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.55rem;
-    margin: 0 0 1rem;
-  }
+  .time-format-card-summary { margin: 0 auto 1rem; }
+  .time-format-card-grid { margin: 0; }
   .time-format-card {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-    min-height: 3rem;
-    padding: 0.6rem 0.45rem;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    background: color-mix(in srgb, var(--card) 88%, var(--bg));
-    color: var(--muted);
+    width: 100%;
+    appearance: none;
+    color: var(--ink);
     font: inherit;
-    font-size: 0.78rem;
-    font-weight: 600;
-    line-height: 1.25;
-    text-align: center;
-    overflow-wrap: anywhere;
+    text-align: left;
     cursor: pointer;
   }
-  .time-format-card:hover {
-    border-color: var(--cold);
-    color: var(--ink);
-  }
+  .time-format-card:hover { border-color: var(--cold); }
   .time-format-card[aria-pressed="true"] {
     border-color: var(--cold);
     background: color-mix(in srgb, var(--cold) 12%, var(--card));
-    color: var(--ink);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cold) 35%, transparent);
   }
   .time-format-card:focus-visible {
     outline: 3px solid var(--cold);
     outline-offset: 2px;
   }
+  .time-formatted-value[hidden] { display: none !important; }
   .time-formatted-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -568,9 +544,6 @@
     font-size: 0.82rem;
   }
   .time-formatted-note.error { color: var(--warm); }
-  @media (max-width: 560px) {
-    .time-format-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
   @media (max-width: 480px) {
     .time-formatted-header { grid-template-columns: minmax(0, 1fr); }
   }
@@ -917,16 +890,42 @@
       </div>
 
       <section class="time-formatted-section" id="time-formatted-section" aria-labelledby="time-format-card-heading" hidden>
-        <h2 class="time-format-card-heading" id="time-format-card-heading">Quick formats</h2>
-        <div class="time-format-card-grid" role="group" aria-labelledby="time-format-card-heading">
-          <button type="button" class="time-format-card" data-duration-format="seconds" aria-pressed="true">Seconds</button>
-          <button type="button" class="time-format-card" data-duration-format="minutes" aria-pressed="false">Minutes</button>
-          <button type="button" class="time-format-card" data-duration-format="minutes-seconds" aria-pressed="false">Minutes:Seconds</button>
-          <button type="button" class="time-format-card" data-duration-format="hours" aria-pressed="false">Hours</button>
-          <button type="button" class="time-format-card" data-duration-format="hours-minutes" aria-pressed="false">Hours:Minutes</button>
-          <button type="button" class="time-format-card" data-duration-format="hours-minutes-seconds" aria-pressed="false">Hours:Minutes:Seconds</button>
-          <button type="button" class="time-format-card" data-duration-format="weeks" aria-pressed="false">Weeks</button>
-          <button type="button" class="time-format-card" data-duration-format="years-days" aria-pressed="false">Years:Days</button>
+        <div class="time-total time-format-card-summary">
+          <h2 id="time-format-card-heading">Quick Formats</h2>
+          <div class="time-total-grid time-format-card-grid" role="group" aria-labelledby="time-format-card-heading">
+            <button type="button" class="time-total-card time-format-card" data-duration-format="seconds" aria-label="Select Seconds format" aria-pressed="true">
+              <span class="time-total-label">SECONDS</span>
+              <span class="time-total-value" data-duration-format-value="seconds">–</span>
+            </button>
+            <button type="button" class="time-total-card time-format-card" data-duration-format="minutes" aria-label="Select Minutes format" aria-pressed="false">
+              <span class="time-total-label">MINUTES</span>
+              <span class="time-total-value" data-duration-format-value="minutes">–</span>
+            </button>
+            <button type="button" class="time-total-card time-format-card" data-duration-format="minutes-seconds" aria-label="Select Minutes:Seconds format" aria-pressed="false">
+              <span class="time-total-label">MINUTES:SECONDS</span>
+              <span class="time-total-value" data-duration-format-value="minutes-seconds">–</span>
+            </button>
+            <button type="button" class="time-total-card time-format-card" data-duration-format="hours" aria-label="Select Hours format" aria-pressed="false">
+              <span class="time-total-label">HOURS</span>
+              <span class="time-total-value" data-duration-format-value="hours">–</span>
+            </button>
+            <button type="button" class="time-total-card time-format-card" data-duration-format="hours-minutes" aria-label="Select Hours:Minutes format" aria-pressed="false">
+              <span class="time-total-label">HOURS:MINUTES</span>
+              <span class="time-total-value" data-duration-format-value="hours-minutes">–</span>
+            </button>
+            <button type="button" class="time-total-card time-format-card" data-duration-format="hours-minutes-seconds" aria-label="Select Hours:Minutes:Seconds format" aria-pressed="false">
+              <span class="time-total-label">HOURS:MINUTES:SECONDS</span>
+              <span class="time-total-value" data-duration-format-value="hours-minutes-seconds">–</span>
+            </button>
+            <button type="button" class="time-total-card time-format-card" data-duration-format="weeks" aria-label="Select Weeks format" aria-pressed="false">
+              <span class="time-total-label">WEEKS</span>
+              <span class="time-total-value" data-duration-format-value="weeks">–</span>
+            </button>
+            <button type="button" class="time-total-card time-format-card" data-duration-format="years-days" aria-label="Select Years:Days format" aria-pressed="false">
+              <span class="time-total-label">YEARS:DAYS</span>
+              <span class="time-total-value" data-duration-format-value="years-days">–</span>
+            </button>
+          </div>
         </div>
         <div class="time-formatted-header">
           <label id="time-formatted-heading" for="time-display-format">More formats</label>
@@ -966,7 +965,7 @@
             </optgroup>
           </select>
         </div>
-        <output class="time-formatted-value" id="time-formatted-value" aria-live="polite" aria-atomic="true">–</output>
+        <output class="time-formatted-value" id="time-formatted-value" aria-live="polite" aria-atomic="true" hidden>–</output>
         <p class="time-formatted-note" id="time-formatted-note" role="status">Enter a duration to see its formatted value.</p>
       </section>
     </div>
@@ -1220,6 +1219,7 @@
   const timeUnitNote = document.getElementById("time-unit-note");
   const timeDisplayFormatSelect = document.getElementById("time-display-format");
   const timeFormatCardButtons = [...document.querySelectorAll(".time-format-card")];
+  const timeFormatCardValues = [...document.querySelectorAll("[data-duration-format-value]")];
   const timeFormattedValue = document.getElementById("time-formatted-value");
   const timeFormattedNote = document.getElementById("time-formatted-note");
   const timeDateNote = document.getElementById("time-date-note");
@@ -1260,21 +1260,25 @@
 
   let latestFormattedDurationMs = null;
   let activeDurationFormat = "seconds";
+  let activeDurationFormatSource = "card";
 
   function clearFormattedDuration() {
     latestFormattedDurationMs = null;
     timeFormattedValue.textContent = "–";
+    timeFormatCardValues.forEach(output => { output.textContent = "–"; });
     timeFormattedNote.textContent = "Enter a duration to see its formatted value.";
     timeFormattedNote.classList.remove("error");
   }
 
-  function renderFormattedDuration() {
-    if (!Number.isFinite(latestFormattedDurationMs) || latestFormattedDurationMs < 0) {
-      clearFormattedDuration();
-      return;
+  function formatDurationValue(durationMs, format) {
+    if (!Number.isFinite(durationMs) || durationMs < 0) {
+      return {
+        value: "–",
+        note: "Enter a duration to see its formatted value.",
+        error: false
+      };
     }
 
-    const format = activeDurationFormat;
     const formatUnits = {
       seconds: ["seconds"],
       minutes: ["minutes"],
@@ -1311,24 +1315,22 @@
     }[format];
 
     if (!formatUnits) {
-      timeFormattedValue.textContent = "–";
-      timeFormattedNote.textContent = "Select a supported duration format.";
-      timeFormattedNote.classList.add("error");
-      return;
+      return { value: "–", note: "Select a supported duration format.", error: true };
     }
 
     const precisionUnit = formatUnits[formatUnits.length - 1];
     const precisionUnitMs = TIME_UNIT_MS[precisionUnit];
-    const roundedPrecisionUnits = Math.round(latestFormattedDurationMs / precisionUnitMs);
+    const roundedPrecisionUnits = Math.round(durationMs / precisionUnitMs);
     const usesAverageGregorianUnits = formatUnits.includes("years") || formatUnits.includes("months");
     const safePrecisionValue = usesAverageGregorianUnits
-      ? Math.round(latestFormattedDurationMs / TIME_UNIT_MS.seconds)
+      ? Math.round(durationMs / TIME_UNIT_MS.seconds)
       : roundedPrecisionUnits;
     if (!Number.isSafeInteger(safePrecisionValue)) {
-      timeFormattedValue.textContent = "–";
-      timeFormattedNote.textContent = "This duration is too large to format accurately at the selected precision.";
-      timeFormattedNote.classList.add("error");
-      return;
+      return {
+        value: "–",
+        note: "This duration is too large to format accurately at the selected precision.",
+        error: true
+      };
     }
 
     // Preserve the established second-level handling around average Gregorian
@@ -1382,13 +1384,30 @@
       months: "month",
       years: "year"
     };
-    const roundingNote = calendarNote + "Rounded to the nearest " + precisionLabels[precisionUnit] + ".";
+    return {
+      value: formattedParts.map(value => String(value).padStart(2, "0")).join(":"),
+      note: calendarNote + "Rounded to the nearest " + precisionLabels[precisionUnit] + ".",
+      error: false
+    };
+  }
 
-    timeFormattedValue.textContent = formattedParts
-      .map(value => String(value).padStart(2, "0"))
-      .join(":");
-    timeFormattedNote.textContent = roundingNote;
-    timeFormattedNote.classList.remove("error");
+  function renderFormattedDuration() {
+    if (!Number.isFinite(latestFormattedDurationMs) || latestFormattedDurationMs < 0) {
+      clearFormattedDuration();
+      return;
+    }
+
+    const selectedResult = formatDurationValue(latestFormattedDurationMs, activeDurationFormat);
+    timeFormattedValue.textContent = selectedResult.value;
+    timeFormattedNote.textContent = selectedResult.note;
+    if (selectedResult.error) timeFormattedNote.classList.add("error");
+    else timeFormattedNote.classList.remove("error");
+
+    // Every quick-format card displays its own live value, like the Date-range result cards.
+    timeFormatCardValues.forEach(output => {
+      const result = formatDurationValue(latestFormattedDurationMs, output.dataset.durationFormatValue);
+      output.textContent = result.value;
+    });
   }
   function setFormattedDuration(durationMs) {
     latestFormattedDurationMs = durationMs;
@@ -2560,13 +2579,17 @@
 
   function syncDurationFormatCards() {
     timeFormatCardButtons.forEach(button => {
-      button.setAttribute("aria-pressed", String(button.dataset.durationFormat === activeDurationFormat));
+      const isSelected = activeDurationFormatSource === "card"
+        && button.dataset.durationFormat === activeDurationFormat;
+      button.setAttribute("aria-pressed", String(isSelected));
     });
+    timeFormattedValue.hidden = activeDurationFormatSource === "card";
   }
 
   timeFormatCardButtons.forEach(button => {
     button.addEventListener("click", () => {
       activeDurationFormat = button.dataset.durationFormat;
+      activeDurationFormatSource = "card";
       timeDisplayFormatSelect.value = "";
       syncDurationFormatCards();
       renderFormattedDuration();
@@ -2576,11 +2599,11 @@
   timeDisplayFormatSelect.addEventListener("change", () => {
     if (!timeDisplayFormatSelect.value) return;
     activeDurationFormat = timeDisplayFormatSelect.value;
+    activeDurationFormatSource = "menu";
     syncDurationFormatCards();
     renderFormattedDuration();
   });
   syncDurationFormatCards();
-
   Object.keys(timeUnitInputs).forEach(unit => {
     timeUnitInputs[unit].addEventListener("input", () => updateTimeUnitConversion(unit));
   });
