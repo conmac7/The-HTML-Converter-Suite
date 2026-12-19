@@ -479,6 +479,51 @@
     border: 1px solid var(--line);
     border-radius: 10px;
   }
+  .time-format-card-heading {
+    margin: 0 0 0.65rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .time-format-card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin: 0 0 1rem;
+  }
+  .time-format-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.6rem 0.45rem;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--card) 88%, var(--bg));
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .time-format-card:hover {
+    border-color: var(--cold);
+    color: var(--ink);
+  }
+  .time-format-card[aria-pressed="true"] {
+    border-color: var(--cold);
+    background: color-mix(in srgb, var(--cold) 12%, var(--card));
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cold) 35%, transparent);
+  }
+  .time-format-card:focus-visible {
+    outline: 3px solid var(--cold);
+    outline-offset: 2px;
+  }
   .time-formatted-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -523,6 +568,9 @@
     font-size: 0.82rem;
   }
   .time-formatted-note.error { color: var(--warm); }
+  @media (max-width: 560px) {
+    .time-format-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 480px) {
     .time-formatted-header { grid-template-columns: minmax(0, 1fr); }
   }
@@ -868,15 +916,26 @@
         <p class="time-format-note" id="time-format-note" role="status" aria-live="polite"></p>
       </div>
 
-      <section class="time-formatted-section" id="time-formatted-section" aria-labelledby="time-formatted-heading" hidden>
+      <section class="time-formatted-section" id="time-formatted-section" aria-labelledby="time-format-card-heading" hidden>
+        <h2 class="time-format-card-heading" id="time-format-card-heading">Quick formats</h2>
+        <div class="time-format-card-grid" role="group" aria-labelledby="time-format-card-heading">
+          <button type="button" class="time-format-card" data-duration-format="seconds" aria-pressed="true">Seconds</button>
+          <button type="button" class="time-format-card" data-duration-format="minutes" aria-pressed="false">Minutes</button>
+          <button type="button" class="time-format-card" data-duration-format="minutes-seconds" aria-pressed="false">Minutes:Seconds</button>
+          <button type="button" class="time-format-card" data-duration-format="hours" aria-pressed="false">Hours</button>
+          <button type="button" class="time-format-card" data-duration-format="hours-minutes" aria-pressed="false">Hours:Minutes</button>
+          <button type="button" class="time-format-card" data-duration-format="hours-minutes-seconds" aria-pressed="false">Hours:Minutes:Seconds</button>
+          <button type="button" class="time-format-card" data-duration-format="weeks" aria-pressed="false">Weeks</button>
+          <button type="button" class="time-format-card" data-duration-format="years-days" aria-pressed="false">Years:Days</button>
+        </div>
         <div class="time-formatted-header">
-          <label id="time-formatted-heading" for="time-display-format">Formatted duration</label>
+          <label id="time-formatted-heading" for="time-display-format">More formats</label>
           <select id="time-display-format">
+            <option value="" selected disabled>Choose a format</option>
             <optgroup label="Years">
               <option value="years">Years</option>
               <option value="years-months">Years:Months</option>
               <option value="years-weeks">Years:Weeks</option>
-              <option value="years-days">Years:Days</option>
               <option value="years-months-weeks">Years:Months:Weeks</option>
               <option value="years-months-weeks-days">Years:Months:Weeks:Days</option>
               <option value="years-months-weeks-days-hours">Years:Months:Weeks:Days:Hours</option>
@@ -894,7 +953,6 @@
               <option value="months-days-hours-minutes-seconds">Months:Days:Hours:Minutes:Seconds</option>
             </optgroup>
             <optgroup label="Weeks">
-              <option value="weeks">Weeks</option>
               <option value="weeks-days">Weeks:Days</option>
               <option value="weeks-days-hours">Weeks:Days:Hours</option>
               <option value="weeks-days-hours-minutes">Weeks:Days:Hours:Minutes</option>
@@ -905,16 +963,6 @@
               <option value="days-hours">Days:Hours</option>
               <option value="days-hours-minutes">Days:Hours:Minutes</option>
               <option value="days-hours-minutes-seconds">Days:Hours:Minutes:Seconds</option>
-            </optgroup>
-            <optgroup label="Hours">
-              <option value="hours-minutes">Hours:Minutes</option>
-              <option value="hours-minutes-seconds">Hours:Minutes:Seconds</option>
-            </optgroup>
-            <optgroup label="Minutes">
-              <option value="minutes-seconds">Minutes:Seconds</option>
-            </optgroup>
-            <optgroup label="Seconds">
-              <option value="seconds">Seconds</option>
             </optgroup>
           </select>
         </div>
@@ -1051,7 +1099,7 @@
 <script>
   "use strict";
 
-  const APP_VERSION = "v3.5.2";
+  const APP_VERSION = "v4.0.0";
 
   const apps = {
     temperature: {
@@ -1171,6 +1219,7 @@
   const timeEndInput = document.getElementById("time-end");
   const timeUnitNote = document.getElementById("time-unit-note");
   const timeDisplayFormatSelect = document.getElementById("time-display-format");
+  const timeFormatCardButtons = [...document.querySelectorAll(".time-format-card")];
   const timeFormattedValue = document.getElementById("time-formatted-value");
   const timeFormattedNote = document.getElementById("time-formatted-note");
   const timeDateNote = document.getElementById("time-date-note");
@@ -1210,6 +1259,7 @@
   const timeDateFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 9 });
 
   let latestFormattedDurationMs = null;
+  let activeDurationFormat = "seconds";
 
   function clearFormattedDuration() {
     latestFormattedDurationMs = null;
@@ -1224,10 +1274,12 @@
       return;
     }
 
-    const format = timeDisplayFormatSelect.value;
+    const format = activeDurationFormat;
     const formatUnits = {
       seconds: ["seconds"],
+      minutes: ["minutes"],
       "minutes-seconds": ["minutes", "seconds"],
+      hours: ["hours"],
       "hours-minutes": ["hours", "minutes"],
       "hours-minutes-seconds": ["hours", "minutes", "seconds"],
       days: ["days"],
@@ -2506,7 +2558,28 @@
 
   syncThemeMenu();
 
-  timeDisplayFormatSelect.addEventListener("change", renderFormattedDuration);
+  function syncDurationFormatCards() {
+    timeFormatCardButtons.forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.durationFormat === activeDurationFormat));
+    });
+  }
+
+  timeFormatCardButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      activeDurationFormat = button.dataset.durationFormat;
+      timeDisplayFormatSelect.value = "";
+      syncDurationFormatCards();
+      renderFormattedDuration();
+    });
+  });
+
+  timeDisplayFormatSelect.addEventListener("change", () => {
+    if (!timeDisplayFormatSelect.value) return;
+    activeDurationFormat = timeDisplayFormatSelect.value;
+    syncDurationFormatCards();
+    renderFormattedDuration();
+  });
+  syncDurationFormatCards();
 
   Object.keys(timeUnitInputs).forEach(unit => {
     timeUnitInputs[unit].addEventListener("input", () => updateTimeUnitConversion(unit));
