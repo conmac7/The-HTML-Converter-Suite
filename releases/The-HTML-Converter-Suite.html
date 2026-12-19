@@ -872,14 +872,50 @@
         <div class="time-formatted-header">
           <label id="time-formatted-heading" for="time-display-format">Formatted duration</label>
           <select id="time-display-format">
-            <option value="seconds">Seconds</option>
-            <option value="minutes-seconds">Minutes:Seconds</option>
-            <option value="hours-minutes">Hours:Minutes</option>
-            <option value="hours-minutes-seconds">Hours:Minutes:Seconds</option>
-            <option value="days-hours-minutes-seconds">Days:Hours:Minutes:Seconds</option>
-            <option value="months-days">Months:Days</option>
-            <option value="months-days-hours-minutes-seconds">Months:Days:Hours:Minutes:Seconds</option>
-            <option value="years-months-days-hours-minutes-seconds">Years:Months:Days:Hours:Minutes:Seconds</option>
+            <optgroup label="Years">
+              <option value="years">Years</option>
+              <option value="years-months">Years:Months</option>
+              <option value="years-weeks">Years:Weeks</option>
+              <option value="years-days">Years:Days</option>
+              <option value="years-months-weeks">Years:Months:Weeks</option>
+              <option value="years-months-weeks-days">Years:Months:Weeks:Days</option>
+              <option value="years-months-weeks-days-hours">Years:Months:Weeks:Days:Hours</option>
+              <option value="years-months-weeks-days-hours-minutes">Years:Months:Weeks:Days:Hours:Minutes</option>
+              <option value="years-months-weeks-days-hours-minutes-seconds">Years:Months:Weeks:Days:Hours:Minutes:Seconds</option>
+              <option value="years-months-days-hours-minutes-seconds">Years:Months:Days:Hours:Minutes:Seconds</option>
+            </optgroup>
+            <optgroup label="Months">
+              <option value="months-weeks">Months:Weeks</option>
+              <option value="months-days">Months:Days</option>
+              <option value="months-weeks-days">Months:Weeks:Days</option>
+              <option value="months-weeks-days-hours">Months:Weeks:Days:Hours</option>
+              <option value="months-weeks-days-hours-minutes">Months:Weeks:Days:Hours:Minutes</option>
+              <option value="months-weeks-days-hours-minutes-seconds">Months:Weeks:Days:Hours:Minutes:Seconds</option>
+              <option value="months-days-hours-minutes-seconds">Months:Days:Hours:Minutes:Seconds</option>
+            </optgroup>
+            <optgroup label="Weeks">
+              <option value="weeks">Weeks</option>
+              <option value="weeks-days">Weeks:Days</option>
+              <option value="weeks-days-hours">Weeks:Days:Hours</option>
+              <option value="weeks-days-hours-minutes">Weeks:Days:Hours:Minutes</option>
+              <option value="weeks-days-hours-minutes-seconds">Weeks:Days:Hours:Minutes:Seconds</option>
+            </optgroup>
+            <optgroup label="Days">
+              <option value="days">Days</option>
+              <option value="days-hours">Days:Hours</option>
+              <option value="days-hours-minutes">Days:Hours:Minutes</option>
+              <option value="days-hours-minutes-seconds">Days:Hours:Minutes:Seconds</option>
+            </optgroup>
+            <optgroup label="Hours">
+              <option value="hours-minutes">Hours:Minutes</option>
+              <option value="hours-minutes-seconds">Hours:Minutes:Seconds</option>
+            </optgroup>
+            <optgroup label="Minutes">
+              <option value="minutes-seconds">Minutes:Seconds</option>
+            </optgroup>
+            <optgroup label="Seconds">
+              <option value="seconds">Seconds</option>
+            </optgroup>
           </select>
         </div>
         <output class="time-formatted-value" id="time-formatted-value" aria-live="polite" aria-atomic="true">–</output>
@@ -1015,7 +1051,7 @@
 <script>
   "use strict";
 
-  const APP_VERSION = "v3.5.0";
+  const APP_VERSION = "v3.5.2";
 
   const apps = {
     temperature: {
@@ -1189,96 +1225,110 @@
     }
 
     const format = timeDisplayFormatSelect.value;
-    const pad = value => String(value).padStart(2, "0");
-    let formatted = "";
-    let roundingNote = "";
+    const formatUnits = {
+      seconds: ["seconds"],
+      "minutes-seconds": ["minutes", "seconds"],
+      "hours-minutes": ["hours", "minutes"],
+      "hours-minutes-seconds": ["hours", "minutes", "seconds"],
+      days: ["days"],
+      "days-hours": ["days", "hours"],
+      "days-hours-minutes": ["days", "hours", "minutes"],
+      "days-hours-minutes-seconds": ["days", "hours", "minutes", "seconds"],
+      weeks: ["weeks"],
+      "weeks-days": ["weeks", "days"],
+      "weeks-days-hours": ["weeks", "days", "hours"],
+      "weeks-days-hours-minutes": ["weeks", "days", "hours", "minutes"],
+      "weeks-days-hours-minutes-seconds": ["weeks", "days", "hours", "minutes", "seconds"],
+      "months-weeks": ["months", "weeks"],
+      "months-days": ["months", "days"],
+      "months-weeks-days": ["months", "weeks", "days"],
+      "months-weeks-days-hours": ["months", "weeks", "days", "hours"],
+      "months-weeks-days-hours-minutes": ["months", "weeks", "days", "hours", "minutes"],
+      "months-weeks-days-hours-minutes-seconds": ["months", "weeks", "days", "hours", "minutes", "seconds"],
+      "months-days-hours-minutes-seconds": ["months", "days", "hours", "minutes", "seconds"],
+      years: ["years"],
+      "years-months": ["years", "months"],
+      "years-weeks": ["years", "weeks"],
+      "years-days": ["years", "days"],
+      "years-months-weeks": ["years", "months", "weeks"],
+      "years-months-weeks-days": ["years", "months", "weeks", "days"],
+      "years-months-weeks-days-hours": ["years", "months", "weeks", "days", "hours"],
+      "years-months-weeks-days-hours-minutes": ["years", "months", "weeks", "days", "hours", "minutes"],
+      "years-months-weeks-days-hours-minutes-seconds": ["years", "months", "weeks", "days", "hours", "minutes", "seconds"],
+      "years-months-days-hours-minutes-seconds": ["years", "months", "days", "hours", "minutes", "seconds"]
+    }[format];
 
-    if (format === "hours-minutes") {
-      const totalMinutes = Math.round(latestFormattedDurationMs / TIME_UNIT_MS.minutes);
-      if (!Number.isSafeInteger(totalMinutes)) {
-        timeFormattedValue.textContent = "–";
-        timeFormattedNote.textContent = "This duration is too large to format accurately at the selected precision.";
-        timeFormattedNote.classList.add("error");
-        return;
-      }
-
-      const hours = Math.floor(totalMinutes / 60);
-      const minutes = totalMinutes % 60;
-      formatted = `${pad(hours)}:${pad(minutes)}`;
-      roundingNote = "Rounded to the nearest minute.";
-    } else {
-      const totalSeconds = Math.round(latestFormattedDurationMs / TIME_UNIT_MS.seconds);
-      if (!Number.isSafeInteger(totalSeconds)) {
-        timeFormattedValue.textContent = "–";
-        timeFormattedNote.textContent = "This duration is too large to format accurately at the selected precision.";
-        timeFormattedNote.classList.add("error");
-        return;
-      }
-
-      const secondsPerDay = TIME_DAY_MS / TIME_UNIT_MS.seconds;
-      const secondsPerAverageMonth = TIME_AVERAGE_MONTH_DAYS * secondsPerDay;
-      const secondsPerAverageYear = TIME_AVERAGE_YEAR_DAYS * secondsPerDay;
-      const seconds = totalSeconds % 60;
-      const totalMinutes = Math.floor(totalSeconds / 60);
-      const minutes = totalMinutes % 60;
-      const totalHours = Math.floor(totalMinutes / 60);
-      const hours = totalHours % 24;
-      const totalDays = Math.floor(totalHours / 24);
-
-      if (format === "seconds") {
-        formatted = pad(totalSeconds);
-      } else if (format === "minutes-seconds") {
-        formatted = `${pad(totalMinutes)}:${pad(seconds)}`;
-      } else if (format === "hours-minutes-seconds") {
-        formatted = `${pad(totalHours)}:${pad(minutes)}:${pad(seconds)}`;
-      } else if (format === "days-hours-minutes-seconds") {
-        formatted = `${pad(totalDays)}:${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-      } else if (format === "months-days") {
-        // Months are total elapsed average Gregorian months; round the remaining days.
-        const months = Math.floor(totalSeconds / secondsPerAverageMonth);
-        const remainingAfterMonths = totalSeconds - months * secondsPerAverageMonth;
-        const days = Math.round(remainingAfterMonths / secondsPerDay);
-        formatted = `${pad(months)}:${pad(days)}`;
-        roundingNote = "Months use the average Gregorian month (30.436875 days). Rounded to the nearest day.";
-      } else if (format === "months-days-hours-minutes-seconds") {
-        // Do not roll total months into years in either month-first format.
-        const months = Math.floor(totalSeconds / secondsPerAverageMonth);
-        const remainingAfterMonths = totalSeconds - months * secondsPerAverageMonth;
-        const days = Math.floor(remainingAfterMonths / secondsPerDay);
-        const remainingDaySeconds = remainingAfterMonths - days * secondsPerDay;
-        const formattedHours = Math.floor(remainingDaySeconds / 3600);
-        const formattedMinutes = Math.floor((remainingDaySeconds % 3600) / 60);
-        const formattedSeconds = remainingDaySeconds % 60;
-        formatted = `${pad(months)}:${pad(days)}:${pad(formattedHours)}:${pad(formattedMinutes)}:${pad(formattedSeconds)}`;
-        roundingNote = "Months use the average Gregorian month (30.436875 days). Rounded to the nearest second.";
-      } else if (format === "years-months-days-hours-minutes-seconds") {
-        // Split into average Gregorian years, then the remaining months and smaller units.
-        const years = Math.floor(totalSeconds / secondsPerAverageYear);
-        const remainingAfterYears = totalSeconds - years * secondsPerAverageYear;
-        const months = Math.floor(remainingAfterYears / secondsPerAverageMonth);
-        const remainingAfterMonths = remainingAfterYears - months * secondsPerAverageMonth;
-        const days = Math.floor(remainingAfterMonths / secondsPerDay);
-        const remainingDaySeconds = remainingAfterMonths - days * secondsPerDay;
-        const formattedHours = Math.floor(remainingDaySeconds / 3600);
-        const formattedMinutes = Math.floor((remainingDaySeconds % 3600) / 60);
-        const formattedSeconds = remainingDaySeconds % 60;
-        formatted = `${pad(years)}:${pad(months)}:${pad(days)}:${pad(formattedHours)}:${pad(formattedMinutes)}:${pad(formattedSeconds)}`;
-        roundingNote = "Years and months use average Gregorian durations (365.2425 days per year; 30.436875 days per month). Rounded to the nearest second.";
-      } else {
-        timeFormattedValue.textContent = "–";
-        timeFormattedNote.textContent = "Select a supported duration format.";
-        timeFormattedNote.classList.add("error");
-        return;
-      }
-
-      if (!roundingNote) roundingNote = "Rounded to the nearest second.";
+    if (!formatUnits) {
+      timeFormattedValue.textContent = "–";
+      timeFormattedNote.textContent = "Select a supported duration format.";
+      timeFormattedNote.classList.add("error");
+      return;
     }
 
-    timeFormattedValue.textContent = formatted;
+    const precisionUnit = formatUnits[formatUnits.length - 1];
+    const precisionUnitMs = TIME_UNIT_MS[precisionUnit];
+    const roundedPrecisionUnits = Math.round(latestFormattedDurationMs / precisionUnitMs);
+    if (!Number.isSafeInteger(roundedPrecisionUnits)) {
+      timeFormattedValue.textContent = "–";
+      timeFormattedNote.textContent = "This duration is too large to format accurately at the selected precision.";
+      timeFormattedNote.classList.add("error");
+      return;
+    }
+
+    // Decompose larger units first, then round the final displayed component.
+    // BigInt keeps the remainder exact and lets rounding carry into larger units.
+    let remainingMs = BigInt(Math.round(latestFormattedDurationMs));
+    const formattedParts = formatUnits.map(unit => {
+      const unitMs = BigInt(TIME_UNIT_MS[unit]);
+      let value;
+      if (unit === precisionUnit) {
+        value = (remainingMs + unitMs / 2n) / unitMs;
+      } else {
+        value = remainingMs / unitMs;
+        remainingMs %= unitMs;
+      }
+      return value;
+    });
+
+    // Propagate rounding carry (for example, 60 minutes to 1 hour or 7 days to 1 week).
+    for (let index = formattedParts.length - 1; index > 0; index -= 1) {
+      const parentMs = BigInt(TIME_UNIT_MS[formatUnits[index - 1]]);
+      const childMs = BigInt(TIME_UNIT_MS[formatUnits[index]]);
+      const carryThreshold = (parentMs + childMs - 1n) / childMs;
+      if (formattedParts[index] >= carryThreshold) {
+        formattedParts[index] = 0n;
+        formattedParts[index - 1] += 1n;
+      }
+    }
+
+    const includesYears = formatUnits.includes("years");
+    const includesMonths = formatUnits.includes("months");
+    let calendarNote = "";
+    if (includesYears && includesMonths) {
+      calendarNote = "Years and months use average Gregorian durations (365.2425 days per year; 30.436875 days per month). ";
+    } else if (includesYears) {
+      calendarNote = "Years use the average Gregorian year (365.2425 days). ";
+    } else if (includesMonths) {
+      calendarNote = "Months use the average Gregorian month (30.436875 days). ";
+    }
+
+    const precisionLabels = {
+      seconds: "second",
+      minutes: "minute",
+      hours: "hour",
+      days: "day",
+      weeks: "week",
+      months: "month",
+      years: "year"
+    };
+    const roundingNote = calendarNote + "Rounded to the nearest " + precisionLabels[precisionUnit] + ".";
+
+    timeFormattedValue.textContent = formattedParts
+      .map(value => String(value).padStart(2, "0"))
+      .join(":");
     timeFormattedNote.textContent = roundingNote;
     timeFormattedNote.classList.remove("error");
   }
-
   function setFormattedDuration(durationMs) {
     latestFormattedDurationMs = durationMs;
     renderFormattedDuration();
