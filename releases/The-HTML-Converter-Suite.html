@@ -1268,16 +1268,25 @@
     const precisionUnit = formatUnits[formatUnits.length - 1];
     const precisionUnitMs = TIME_UNIT_MS[precisionUnit];
     const roundedPrecisionUnits = Math.round(latestFormattedDurationMs / precisionUnitMs);
-    if (!Number.isSafeInteger(roundedPrecisionUnits)) {
+    const usesAverageGregorianUnits = formatUnits.includes("years") || formatUnits.includes("months");
+    const safePrecisionValue = usesAverageGregorianUnits
+      ? Math.round(latestFormattedDurationMs / TIME_UNIT_MS.seconds)
+      : roundedPrecisionUnits;
+    if (!Number.isSafeInteger(safePrecisionValue)) {
       timeFormattedValue.textContent = "–";
       timeFormattedNote.textContent = "This duration is too large to format accurately at the selected precision.";
       timeFormattedNote.classList.add("error");
       return;
     }
 
+    // Preserve the established second-level handling around average Gregorian
+    // month/year boundaries; other formats round to their selected final unit.
+    let remainingMs = usesAverageGregorianUnits
+      ? BigInt(safePrecisionValue) * BigInt(TIME_UNIT_MS.seconds)
+      : BigInt(roundedPrecisionUnits) * BigInt(precisionUnitMs);
+
     // Decompose larger units first, then round the final displayed component.
     // BigInt keeps the remainder exact and lets rounding carry into larger units.
-    let remainingMs = BigInt(Math.round(latestFormattedDurationMs));
     const formattedParts = formatUnits.map(unit => {
       const unitMs = BigInt(TIME_UNIT_MS[unit]);
       let value;
