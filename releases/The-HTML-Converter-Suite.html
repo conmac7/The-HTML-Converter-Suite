@@ -24,6 +24,10 @@
     --cold: #39ff14;
     --warm: #2edb20;
     --font: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, "Liberation Mono", monospace;
+    /* Reserve clear space around the fixed menu bar and dock. */
+    --layout-top-clearance: 3.6rem;
+    --layout-bottom-clearance: 7.45rem;
+    --layout-bottom-padding: 1.95rem;
   }
   :root[data-theme="green-neon"] { color-scheme: dark; }
   :root[data-theme="light"] {
@@ -55,8 +59,13 @@
     min-height: 100vh;
     min-height: 100svh;
     display: grid;
-    place-items: center;
-    padding: 1.25rem;
+    align-items: safe center;
+    justify-items: center;
+    padding:
+      calc(var(--layout-top-clearance) + env(safe-area-inset-top, 0px))
+      max(1.25rem, env(safe-area-inset-right, 0px))
+      calc(var(--layout-bottom-padding) + env(safe-area-inset-bottom, 0px))
+      max(1.25rem, env(safe-area-inset-left, 0px));
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font);
@@ -89,7 +98,7 @@
   .menu-bar {
     position: fixed;
     z-index: 30;
-    top: 0.75rem;
+    top: calc(0.75rem + env(safe-area-inset-top, 0px));
     left: 50%;
     transform: translateX(-50%);
     width: min(23.45rem, calc(100vw - 1rem));
@@ -354,7 +363,23 @@
 
 
   /* Time converter: eight synchronized duration-unit inputs and an independent date-range calculator. */
-  main[data-app="time"] { width: 100%; max-width: 48rem; margin-bottom: 5.5rem; }
+  main[data-app="time"] {
+    width: 100%;
+    max-width: 48rem;
+    margin-bottom: 5.5rem;
+    max-height: max(
+      0px,
+      calc(
+        100svh
+        - var(--layout-top-clearance)
+        - var(--layout-bottom-clearance)
+        - env(safe-area-inset-top, 0px)
+        - env(safe-area-inset-bottom, 0px)
+      )
+    );
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
   main[data-app="time"][data-time-mode="duration-format"] { max-width: 64rem; }
   main[data-app="time"] .area-pair-field,
   main[data-app="time"] .modes,
@@ -635,7 +660,7 @@
     position: fixed;
     z-index: 20;
     left: 50%;
-    bottom: 1.25rem;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
     display: flex;
     align-items: end;
@@ -771,7 +796,14 @@
     .dock-glyph { width: 2.55rem; height: 2.55rem; }
   }
   @media (max-height: 650px) {
-    .dock { bottom: 0.45rem; padding-block: 0.35rem; }
+    :root {
+      --layout-bottom-clearance: 5.55rem;
+      --layout-bottom-padding: 0.05rem;
+    }
+    .dock {
+      bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
+      padding-block: 0.35rem;
+    }
     .dock-item { min-height: 3.9rem; gap: 0.2rem; }
     .dock-glyph { width: 2.4rem; height: 2.4rem; }
   }
