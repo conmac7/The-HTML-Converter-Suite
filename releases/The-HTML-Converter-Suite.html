@@ -946,8 +946,32 @@
           <output class="time-total-value" id="time-total-breakdown">–</output>
         </div>
         <div class="time-total-card">
+          <span class="time-total-label">Total in years</span>
+          <output class="time-total-value" id="time-total-years">–</output>
+        </div>
+        <div class="time-total-card">
+          <span class="time-total-label">Total in months</span>
+          <output class="time-total-value" id="time-total-months">–</output>
+        </div>
+        <div class="time-total-card">
+          <span class="time-total-label">Total in weeks</span>
+          <output class="time-total-value" id="time-total-weeks">–</output>
+        </div>
+        <div class="time-total-card">
           <span class="time-total-label">Total in days</span>
           <output class="time-total-value" id="time-total-days">–</output>
+        </div>
+        <div class="time-total-card">
+          <span class="time-total-label">Total in hours</span>
+          <output class="time-total-value" id="time-total-hours">–</output>
+        </div>
+        <div class="time-total-card">
+          <span class="time-total-label">Total in minutes</span>
+          <output class="time-total-value" id="time-total-minutes">–</output>
+        </div>
+        <div class="time-total-card">
+          <span class="time-total-label">Total in seconds</span>
+          <output class="time-total-value" id="time-total-seconds">–</output>
         </div>
       </div>
       <p class="time-date-note" id="time-date-note" role="status" aria-live="polite">Choose a start and end date/time to calculate the total duration.</p>
@@ -1115,7 +1139,13 @@
   const timeFormattedNote = document.getElementById("time-formatted-note");
   const timeDateNote = document.getElementById("time-date-note");
   const timeTotalBreakdown = document.getElementById("time-total-breakdown");
+  const timeTotalYears = document.getElementById("time-total-years");
+  const timeTotalMonths = document.getElementById("time-total-months");
+  const timeTotalWeeks = document.getElementById("time-total-weeks");
   const timeTotalDays = document.getElementById("time-total-days");
+  const timeTotalHours = document.getElementById("time-total-hours");
+  const timeTotalMinutes = document.getElementById("time-total-minutes");
+  const timeTotalSeconds = document.getElementById("time-total-seconds");
 
 
   const appStates = Object.fromEntries(
@@ -1318,6 +1348,10 @@
     }
     if (!Number.isFinite(dayCursor.getTime()) || dayCursor > endDate) return null;
 
+    // Group the remaining whole calendar days into complete seven-day weeks and leftover days.
+    const weeks = Math.floor(days / 7);
+    days %= 7;
+
     const remainingMs = endMs - dayCursor.getTime();
     if (!Number.isFinite(remainingMs) || remainingMs < 0 || remainingMs >= TIME_DAY_MS) return null;
 
@@ -1330,6 +1364,7 @@
       totalDays,
       years,
       months,
+      weeks,
       days,
       hours,
       minutes,
@@ -1559,16 +1594,26 @@
   function updateTimeDateRange() {
     const startValue = timeStartInput.value;
     const endValue = timeEndInput.value;
+    const clearDateRangeResults = () => {
+      [
+        timeTotalBreakdown,
+        timeTotalYears,
+        timeTotalMonths,
+        timeTotalWeeks,
+        timeTotalDays,
+        timeTotalHours,
+        timeTotalMinutes,
+        timeTotalSeconds
+      ].forEach(output => { output.textContent = "–"; });
+    };
     const showDateError = message => {
-      timeTotalBreakdown.textContent = "–";
-      timeTotalDays.textContent = "–";
+      clearDateRangeResults();
       timeDateNote.textContent = message;
       timeDateNote.classList.add("error");
     };
 
     if (!startValue || !endValue) {
-      timeTotalBreakdown.textContent = "–";
-      timeTotalDays.textContent = "–";
+      clearDateRangeResults();
       timeDateNote.textContent = "Choose a start and end date/time to calculate the total duration.";
       timeDateNote.classList.remove("error");
       return;
@@ -1616,15 +1661,23 @@
     const parts = [];
     if (breakdown.years > 0) parts.push(formatTimePart(breakdown.years, "year", "years"));
     if (breakdown.months > 0) parts.push(formatTimePart(breakdown.months, "month", "months"));
+    if (breakdown.weeks > 0) parts.push(formatTimePart(breakdown.weeks, "week", "weeks"));
     if (breakdown.days > 0) parts.push(formatTimePart(breakdown.days, "day", "days"));
     if (breakdown.hours > 0) parts.push(formatTimePart(breakdown.hours, "hour", "hours"));
     if (breakdown.minutes > 0) parts.push(formatTimePart(breakdown.minutes, "minute", "minutes"));
     if (breakdown.seconds > 0) parts.push(formatTimePart(breakdown.seconds, "second", "seconds"));
     if (parts.length === 0) parts.push(formatTimePart(0, "day", "days"));
 
+    const elapsedMs = endMs - startMs;
     timeTotalBreakdown.textContent = parts.join(", ");
-    timeTotalDays.textContent = formatTimePart(breakdown.totalDays, "day", "days");
-    timeDateNote.textContent = "Calendar values use the entered local date/time, with remaining clock time shown in hours, minutes and seconds; total days shows actual elapsed time.";
+    timeTotalYears.textContent = formatTimePart(elapsedMs / TIME_UNIT_MS.years, "year", "years");
+    timeTotalMonths.textContent = formatTimePart(elapsedMs / TIME_UNIT_MS.months, "month", "months");
+    timeTotalWeeks.textContent = formatTimePart(elapsedMs / TIME_UNIT_MS.weeks, "week", "weeks");
+    timeTotalDays.textContent = formatTimePart(elapsedMs / TIME_UNIT_MS.days, "day", "days");
+    timeTotalHours.textContent = formatTimePart(elapsedMs / TIME_UNIT_MS.hours, "hour", "hours");
+    timeTotalMinutes.textContent = formatTimePart(elapsedMs / TIME_UNIT_MS.minutes, "minute", "minutes");
+    timeTotalSeconds.textContent = formatTimePart(elapsedMs / TIME_UNIT_MS.seconds, "second", "seconds");
+    timeDateNote.textContent = "The calendar-style breakdown uses the entered local calendar dates and clock times, grouping remaining whole days into weeks and days. All seven totals use actual elapsed time; years and months use average Gregorian durations (365.2425 and 30.436875 days), and one week equals seven days.";
     timeDateNote.classList.remove("error");
   }
 
