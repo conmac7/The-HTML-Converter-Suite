@@ -507,10 +507,29 @@
     gap: 0.75rem;
   }
   .time-formatted-header label {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
     margin: 0;
     color: var(--muted);
     font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .time-formatted-header label::after {
+    content: "";
+    flex: 1 1 auto;
+    min-width: 1rem;
+    height: 0.65rem;
+    background: var(--cold);
+    clip-path: polygon(
+      0 42%,
+      calc(100% - 0.55rem) 42%,
+      calc(100% - 0.55rem) 0,
+      100% 50%,
+      calc(100% - 0.55rem) 100%,
+      calc(100% - 0.55rem) 58%,
+      0 58%
+    );
   }
   .time-formatted-header select {
     width: 100%;
@@ -546,6 +565,7 @@
   .time-formatted-note.error { color: var(--warm); }
   @media (max-width: 480px) {
     .time-formatted-header { grid-template-columns: minmax(0, 1fr); }
+    .time-formatted-header label::after { display: none; }
   }
   .time-date-grid {
     display: grid;
