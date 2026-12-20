@@ -993,6 +993,7 @@
             </optgroup>
             <optgroup label="Months">
               <option value="months">Months</option>
+              <option value="months-hours">Months:Hours</option>
               <option value="months-weeks">Months:Weeks</option>
               <option value="months-days">Months:Days</option>
               <option value="months-weeks-days">Months:Weeks:Days</option>
@@ -1002,6 +1003,7 @@
               <option value="months-days-hours-minutes-seconds">Months:Days:Hours:Minutes:Seconds</option>
             </optgroup>
             <optgroup label="Weeks">
+              <option value="weeks-hours">Weeks:Hours</option>
               <option value="weeks-days">Weeks:Days</option>
               <option value="weeks-days-hours">Weeks:Days:Hours</option>
               <option value="weeks-days-hours-minutes">Weeks:Days:Hours:Minutes</option>
@@ -1148,7 +1150,7 @@
 <script>
   "use strict";
 
-  const APP_VERSION = "v4.0.3";
+  const APP_VERSION = "v4.0.4";
 
   const apps = {
     temperature: {
@@ -1341,11 +1343,13 @@
       "days-hours-minutes": ["days", "hours", "minutes"],
       "days-hours-minutes-seconds": ["days", "hours", "minutes", "seconds"],
       weeks: ["weeks"],
+      "weeks-hours": ["weeks", "hours"],
       "weeks-days": ["weeks", "days"],
       "weeks-days-hours": ["weeks", "days", "hours"],
       "weeks-days-hours-minutes": ["weeks", "days", "hours", "minutes"],
       "weeks-days-hours-minutes-seconds": ["weeks", "days", "hours", "minutes", "seconds"],
       months: ["months"],
+      "months-hours": ["months", "hours"],
       "months-weeks": ["months", "weeks"],
       "months-days": ["months", "days"],
       "months-weeks-days": ["months", "weeks", "days"],
