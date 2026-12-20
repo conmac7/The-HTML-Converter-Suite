@@ -27,7 +27,6 @@
     /* Reserve clear space around the fixed menu bar and dock. */
     --layout-top-clearance: 3.6rem;
     --layout-bottom-clearance: 7.45rem;
-    --layout-bottom-padding: 1.95rem;
   }
   :root[data-theme="green-neon"] { color-scheme: dark; }
   :root[data-theme="light"] {
@@ -64,7 +63,7 @@
     padding:
       calc(var(--layout-top-clearance) + env(safe-area-inset-top, 0px))
       max(1.25rem, env(safe-area-inset-right, 0px))
-      calc(var(--layout-bottom-padding) + env(safe-area-inset-bottom, 0px))
+      calc(var(--layout-bottom-clearance) + env(safe-area-inset-bottom, 0px))
       max(1.25rem, env(safe-area-inset-left, 0px));
     background: var(--bg);
     color: var(--ink);
@@ -366,7 +365,6 @@
   main[data-app="time"] {
     width: 100%;
     max-width: 48rem;
-    margin-bottom: 5.5rem;
     max-height: max(
       0px,
       calc(
@@ -798,7 +796,6 @@
   @media (max-height: 650px) {
     :root {
       --layout-bottom-clearance: 5.55rem;
-      --layout-bottom-padding: 0.05rem;
     }
     .dock {
       bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
@@ -1150,7 +1147,7 @@
 <script>
   "use strict";
 
-  const APP_VERSION = "v4.0.0";
+  const APP_VERSION = "v4.0.1";
 
   const apps = {
     temperature: {
