@@ -34,7 +34,7 @@ The demo is served through GitHub Pages.
 - **macOS-inspired application Dock** for switching between the six converters.
 - Responsive layout for desktop, tablet, and mobile screens.
 - Input validation and automatic conversion as you type.
-- **Numerical precision:** Area, Length, and Mass conversion results are displayed to up to eight significant digits, preserving useful precision across small and large magnitudes.
+- **Display precision:** Area, Length, and Mass use whichever rounding rule keeps more precision: up to eight significant digits or rounding to the nearest whole unit. Large results can therefore display more than eight significant digits.
 - **Number input:** Accepts decimal points or commas and comma/point thousands grouping. When a single separator is followed by exactly three digits (for example, `1,234`), the browser's locale determines whether it is treated as a decimal or thousands separator.
 - Standalone application: no JavaScript framework, package installation, or build step required.
 
