@@ -1155,7 +1155,7 @@
 <script>
   "use strict";
 
-  const APP_VERSION = "v4.0.8";
+  const APP_VERSION = "v4.0.9";
 
   const apps = {
     temperature: {
@@ -2679,7 +2679,31 @@
     timeUnitInputs[unit].addEventListener("input", () => updateTimeUnitConversion(unit));
   });
   timeSegmentInputs.forEach((segment, index) => {
+    const advanceOnColon = event => {
+      if (event.isComposing || !event.cancelable || index >= timeSegmentInputs.length - 1 ||
+          !/^\d*$/.test(segment.value.trim())) return;
+      event.preventDefault();
+      timeSegmentInputs[index + 1].focus();
+    };
     segment.addEventListener("focus", () => segment.select());
+    segment.addEventListener("beforeinput", event => {
+      // Also handle colon entry from keyboards that do not emit a keydown event.
+      if (event.inputType === "insertText" && event.data === ":") advanceOnColon(event);
+    });
+    segment.addEventListener("paste", event => {
+      const pastedText = event.clipboardData?.getData("text/plain");
+      if (!pastedText || !pastedText.includes(":") || !event.cancelable) return;
+      const components = pastedText.trim().split(":").map(component => component.trim());
+      // Distribute only a complete, unambiguous duration; leave other input to existing validation.
+      if (components.length !== timeSegmentInputs.length ||
+          components.some(component => !/^\d+$/.test(component))) return;
+      event.preventDefault();
+      timeSegmentsStarted = true;
+      timeSegmentInputs.forEach((element, componentIndex) => {
+        element.value = components[componentIndex];
+      });
+      syncTimeSegments(-1, true);
+    });
     segment.addEventListener("input", () => {
       if (segment.value !== "") timeSegmentsStarted = true;
       syncTimeSegments(index);
@@ -2695,6 +2719,8 @@
         });
         timeFormatInput.value = "";
         updateTimeFormatConversion();
+      } else if (event.key === ":" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        advanceOnColon(event);
       } else if (event.key === "ArrowLeft" && index > 0) {
         event.preventDefault();
         timeSegmentInputs[index - 1].focus();
