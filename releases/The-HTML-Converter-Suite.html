@@ -904,7 +904,7 @@
 
   <div class="field">
     <label for="input" id="input-label">Temperature in °C</label>
-    <input id="input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 21.5" autofocus>
+    <input id="input" type="text" inputmode="text" autocomplete="off" placeholder="e.g. 21.5" autofocus>
   </div>
 
   <div class="result" aria-live="polite" aria-atomic="true">
@@ -1155,7 +1155,7 @@
 <script>
   "use strict";
 
-  const APP_VERSION = "v4.0.9";
+  const APP_VERSION = "v4.0.11";
 
   const apps = {
     temperature: {
@@ -2226,6 +2226,7 @@
     reverseLabel.textContent = modes[1].label;
     inputLabel.textContent = `${config.inputName} in ${mode.from}`;
     input.placeholder = config.placeholder;
+    input.inputMode = config.allowNegative ? "text" : "decimal";
   }
 
   function renderApp(appId) {
