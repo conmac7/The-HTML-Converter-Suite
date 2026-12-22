@@ -479,6 +479,11 @@
     border: 1px solid var(--line);
     border-radius: 9px;
   }
+  .field input::placeholder,
+  .time-unit-grid input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
   .time-field input:focus-visible {
     outline: 3px solid var(--cold);
     outline-offset: 1px;
@@ -1150,7 +1155,7 @@
 <script>
   "use strict";
 
-  const APP_VERSION = "v4.0.6";
+  const APP_VERSION = "v4.0.7";
 
   const apps = {
     temperature: {
