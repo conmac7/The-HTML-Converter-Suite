@@ -1028,7 +1028,7 @@
     </div>
 
     <div class="time-unit-column" id="time-unit-column">
-      <div class="time-unit-grid" aria-label="Duration unit conversions">
+      <div class="time-unit-grid" role="group" aria-label="Duration unit conversions">
         <div class="time-field">
           <label for="time-milliseconds">Milliseconds</label>
           <input id="time-milliseconds" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value">
@@ -1067,7 +1067,7 @@
     </div>
 
     <div class="time-date-section" id="time-date-section" hidden>
-    <div class="time-date-grid" aria-label="Date range">
+    <div class="time-date-grid" role="group" aria-label="Date range">
       <div class="time-field time-date-field">
         <label for="time-start">Start Date &amp; Time</label>
         <input id="time-start" type="datetime-local" step="1">
@@ -1155,7 +1155,7 @@
 <script>
   "use strict";
 
-  const APP_VERSION = "v4.0.7";
+  const APP_VERSION = "v4.0.8";
 
   const apps = {
     temperature: {
